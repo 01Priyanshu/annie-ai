@@ -6,4 +6,4 @@ if not exist ".venv\Scripts\pythonw.exe" (
   exit /b 1
 )
 if not exist "personal.yaml" copy /y "profiles\annie.yaml" "personal.yaml" >nul
-start "Annie" ".venv\Scripts\pythonw.exe" -m sanae.app
+start "Annie" ".venv\Scripts\pythonw.exe" -m annie.app
