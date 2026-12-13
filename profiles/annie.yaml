@@ -1,0 +1,40 @@
+# Priyanshu's Windows profile. setup_annie.ps1 copies this to ignored personal.yaml
+# only when a personal.yaml does not already exist. Recheck audio indices locally.
+assistant:
+  user_name: Priyanshu
+brain:
+  chat: false
+  cloud: false
+  background: local
+vision:
+  cloud: false
+llm:
+  fast_model: qwen3:4b-instruct
+  num_ctx: 4096
+audio:
+  input_device: 2           # Headset (Nirvana Crystl), MME in the supplied device list
+  output_device: 5          # Headphones (Nirvana Crystl), MME in the supplied list
+  silence_s: 1.5
+  early_s: 0.6
+  max_silence_s: 3.0
+  max_record_s: 45.0
+  no_speech_timeout_s: 8.0
+  conversation_s: 20
+  follow_up: true
+  stream_replies: true
+  barge_in: true
+  chime: true
+avatar:
+  enabled: true
+  renderer: vrm
+  screen: "off"
+tts:
+  # Preserve the upstream expressive voice engine and its female Piper fallback.
+  # Qwen requires scripts/setup_voice.ps1 and the acted voice files; see ANNIE.md.
+  engine: qwen
+  piper_voice: models/piper/en_US-hfc_female-medium.onnx
+  qwen:
+    say_as:
+      Annie: Annie
+safety:
+  confirm_risky: true
