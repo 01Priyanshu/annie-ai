@@ -311,7 +311,7 @@ def make_detector(w) -> WakeDetector:
     if engine == "sherpa":
         s = w.get("sherpa") or {}
         try:
-            return SherpaKeywordDetector(w.get("phrase") or "Hey Sanae",
+            return SherpaKeywordDetector(w.get("phrase") or "Hey Annie",
                                          s.get("model_dir", "models/kws/gigaspeech-3.3M"),
                                          s.get("threshold", 0.25), s.get("boost", 1.0), cooldown,
                                          s.get("streams", 4), s.get("max_gain", 8.0))
