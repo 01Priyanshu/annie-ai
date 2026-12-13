@@ -34,7 +34,7 @@ export default function TopBar({ state, connected, stage, emotion }: Props) {
   const gpu = s.gpu && "vram_used_mb" in s.gpu ? s.gpu : null;
   const fast = models.find((m) => m.name.startsWith((state.fast_model || "").split(":")[0]));
   const onGpu = fast ? Math.round((fast.vram_mb / Math.max(1, fast.size_mb)) * 100) : 0;
-  const name = state.name || "Sanae";
+  const name = state.name || "Annie";
   const down = Object.keys(s.down || {});
 
   return (
