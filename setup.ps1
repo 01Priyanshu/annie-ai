@@ -1,4 +1,4 @@
-# Sanae one-time setup for Windows. Run from the project folder:
+# Annie one-time setup for Windows. Run from the project folder:
 #   powershell -ExecutionPolicy Bypass -File .\setup.ps1
 # Safe to re-run: every step skips work that's already done.
 
@@ -70,7 +70,7 @@ Step "Installing Python packages (a few minutes the first time)"
 Step "Downloading the Piper voice"
 $voiceDir = Join-Path $PSScriptRoot "models\piper"
 New-Item -ItemType Directory -Force -Path $voiceDir | Out-Null
-# Sanae's voice (HFC Female) and Sanae's old one (HFC Male), both local
+# Annie's voice (HFC Female) and Annie's old one (HFC Male), both local
 foreach ($v in @("hfc_female/medium/en_US-hfc_female-medium", "hfc_male/medium/en_US-hfc_male-medium")) {
     $base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/" + (Split-Path $v -Parent).Replace("\", "/")
     $name = Split-Path $v -Leaf
@@ -186,9 +186,9 @@ if (Get-Command npm -ErrorAction SilentlyContinue) {
     npm install --no-fund --no-audit; Check "Installing dashboard packages"
     npm run build; Check "Building the dashboard"
     Pop-Location
-    Info "Dashboard ready: it opens at http://127.0.0.1:8765 while Sanae is running."
+    Info "Dashboard ready: it opens at http://127.0.0.1:8765 while Annie is running."
 } else {
-    Warn "Node.js not found, so the dashboard wasn't built (Sanae works without it). Install Node.js, then run: cd dashboard; npm install; npm run build"
+    Warn "Node.js not found, so the dashboard wasn't built (Annie works without it). Install Node.js, then run: cd dashboard; npm install; npm run build"
 }
 
 # 4b. Private web search (SearXNG in Docker) -------------------------------------
@@ -205,10 +205,10 @@ if (Get-Command docker -ErrorAction SilentlyContinue) {
         docker compose up -d; Check "Starting SearXNG"
         Info "Search ready at http://127.0.0.1:8888"
     } else {
-        Warn "Docker Desktop isn't running. Start it, then run: docker compose up -d  (Sanae uses DuckDuckGo until then)"
+        Warn "Docker Desktop isn't running. Start it, then run: docker compose up -d  (Annie uses DuckDuckGo until then)"
     }
 } else {
-    Warn "Docker not installed; Sanae will search with DuckDuckGo. Install Docker Desktop for private search."
+    Warn "Docker not installed; Annie will search with DuckDuckGo. Install Docker Desktop for private search."
 }
 
 # 5. Ollama ---------------------------------------------------------------------
