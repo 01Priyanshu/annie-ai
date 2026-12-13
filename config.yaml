@@ -1,4 +1,4 @@
-# Sanae configuration. Edit freely; restart Sanae to apply.
+# Annie configuration. Edit freely; restart Annie to apply.
 
 assistant:
   name: Annie
@@ -36,7 +36,7 @@ llm:
   # on the 4 GB 3050): +0.4 GB VRAM, same speed (also set OLLAMA_FLASH_ATTENTION=1 and
   # OLLAMA_KV_CACHE_TYPE=q8_0 for Ollama; setup.ps1 does this)
   num_ctx: 8192
-  # Sanae tokens per reply; spoken answers are short, this stops runaway output
+  # Annie tokens per reply; spoken answers are short, this stops runaway output
   num_predict: 256
   # Force all of the fast model's layers onto the GPU. Ollama's own estimate leaves ~1 GB
   # unused here and splits the model with the CPU (measured 33 -> 52 tokens/s). If loading
@@ -69,7 +69,7 @@ wake_word:
   # openwakeword: pre-trained models only (e.g. hey_jarvis).
   # If the chosen engine fails to load, it falls back to openWakeWord "Hey Jarvis".
   engine: sherpa
-  phrase: Hey Sanae
+  phrase: Hey Annie
   # Seconds to ignore the wake word after it fires (prevents one call firing twice)
   cooldown_s: 1.0
   sherpa:
@@ -99,8 +99,8 @@ web:
   read_pages: 4
 
 browser:
-  # Sanae's own Chrome window (separate profile; sign in to sites there once). Websites and
-  # Google searches open here so Sanae can click, type and read them.
+  # Annie's own Chrome window (separate profile; sign in to sites there once). Websites and
+  # Google searches open here so Annie can click, type and read them.
   enabled: true
   profile_dir: data/browser-profile
   # "chrome" = your installed Chrome; "chromium" = Playwright's own (run: playwright install chromium)
@@ -108,14 +108,14 @@ browser:
   headless: false
 
 memory:
-  # Facts you ask Sanae to remember, the conversation log, reminders and the action log
+  # Facts you ask Annie to remember, the conversation log, reminders and the action log
   enabled: true
   db: data/sanae.db
 
 conversation:
   # One running chat, not separate commands: the last few turns word for word (while they're
   # recent), plus a short summary of everything earlier that the model keeps up to date when
-  # Sanae is idle. Kept across restarts; a long break starts a new chat ("last time we talked...").
+  # Annie is idle. Kept across restarts; a long break starts a new chat ("last time we talked...").
   recent_turns: 6
   recent_chars: 4000           # ~1k tokens: the model's 4096 are mostly her character + tools
   recent_min: 30
@@ -129,22 +129,22 @@ digest:
   enabled: true
   time: "07:00"
   weekends: true
-  # If the laptop was off at `time`, send when Sanae starts, but not after this
+  # If the laptop was off at `time`, send when Annie starts, but not after this
   catch_up_until: "18:00"
 
 backup:
   # Nightly backup (backup.py): databases zipped once a day, photos + voice notes mirrored.
-  # folder "" = OneDrive\Sanae Backups if OneDrive is set up, else data/backups.
+  # folder "" = OneDrive\Annie Backups if OneDrive is set up, else data/backups.
   enabled: true
   folder: ""
   # every day for this long, then the first backup of each month for good
   keep_days: 60
 
 notes:
-  # Meeting / lecture notes: "Hey Sanae, take notes" (lecture: mic) or "take meeting notes"
+  # Meeting / lecture notes: "Hey Annie, take notes" (lecture: mic) or "take meeting notes"
   # (meeting: laptop audio + mic). Only the transcript and notes are kept, never audio.
   enabled: true
-  folder: ~/Documents/Sanae Notes
+  folder: ~/Documents/Annie Notes
   file: data/notes.md        # quick notes ("take a note: ...")
   # In meetings, also record your own voice from the mic (turn off if you use laptop
   # speakers and hear an echo in transcripts)
@@ -176,7 +176,7 @@ avatar:
   # (dashboard/avatar.html). Runs on the integrated GPU (and on the CPU's efficiency cores while
   # Whisper works) so it doesn't slow the assistant down.
   enabled: true
-  renderer: vrm             # vrm = Sanae's 3D look (avatar/sanae.vrm, built by python -m sanae.avatar.lookalike); live2d = Hiyori
+  renderer: vrm             # vrm = Annie's 3D look (avatar/annie.vrm, built by python -m annie.avatar --build); live2d = Hiyori
   size: [320, 380]         # live2d window (bust framing); the VRM window is 400x420
   fps: 60                  # while talking / listening / thinking (0 = every refresh; vrm used 0)
   idle_fps: 30             # live2d: idle and nothing happening (blinks and breathing still smooth)
@@ -188,26 +188,26 @@ avatar:
   hide_for_fullscreen_games: true   # games only: maximised Chrome / videos don't hide it
   games: []                # extra game .exe names, if one isn't detected (e.g. ["MyGame.exe"])
   efficiency_cores: true   # pin to the E-cores while Whisper transcribes
-  model: avatar/sanae.vrm  # the VRM under dashboard/dist (empty = avatar/model.vrm, the old Max edition)
+  model: avatar/annie.vrm  # the VRM under dashboard/dist (empty = avatar/model.vrm, the old Max edition)
   bubbles: true            # what she says in a speech bubble above her head (adds 84 px to the window)
   edge_peek: true          # drag her past the left/right screen edge: she tucks in there and peeks out
   close_when_asleep: true  # "go to sleep" closes the avatar after she dozes off (frees ~600 MB); back when the models wake
   close_asleep_after_s: 8
   seasonal: true           # holiday hats and seasonal hair clips, a bun late at night, sleepy eyes after midnight
   look: 3d                 # her own screen: 3d = lit like a real figure (soft shading, highlights, shadows); toon = the flat anime look
-  hair: smooth             # her hairstyle: smooth = sculpted smooth hair; long = her VRoid hair (more come as they're made; switch by voice)
+  hair: long             # her hairstyle: smooth = sculpted smooth hair; long = her VRoid hair (more come as they're made; switch by voice)
   screen: auto             # her own screen: auto = a small second display (the 7" touch screen) she fills; off = always the corner; or an EDID code like GRA544B
 
 hotkey:
   # Anywhere, whichever app is in front (ignored in fullscreen games):
-  # tap = listen (like "Hey Sanae"), hold ~0.6 s = hide / show the avatar
+  # tap = listen (like "Hey Annie"), hold ~0.6 s = hide / show the avatar
   enabled: true
   combo: ctrl+alt+y
 
 dev:
-  # Change Sanae from the phone (Settings -> "Change Sanae"): the request goes to Claude Code on this
+  # Change Annie from the phone (Settings -> "Change Annie"): the request goes to Claude Code on this
   # laptop, which works on its own git branch; tests run, then you Approve or Reject on the phone.
-  # Approved changes are merged into main (never pushed) and Sanae restarts. Needs `claude` logged in.
+  # Approved changes are merged into main (never pushed) and Annie restarts. Needs `claude` logged in.
   enabled: true
   model: ""                 # empty = Claude Code's default
   timeout_minutes: 40
@@ -272,7 +272,7 @@ league:
 game_mode:
   # A game starts (its process, below) -> she says a quick "have fun", unloads the models so the
   # GPU is the game's, and stays quiet (no small talk; the avatar closes). It closes -> the chat
-  # model loads back and the avatar returns. "Hey Sanae" still works mid-game.
+  # model loads back and the avatar returns. "Hey Annie" still works mid-game.
   enabled: true
   # Games are found on their own: whatever Steam, Epic, GOG or Xbox has installed (any process run
   # from the game's folder; launcher stubs and anti-cheat helpers don't count). Add others here:
@@ -283,7 +283,7 @@ game_mode:
   check_every_s: 5
 
 gpu_guard:
-  # Any other app that needs the NVIDIA GPU (a game, model training, Blender) -> Sanae keeps off it:
+  # Any other app that needs the NVIDIA GPU (a game, model training, Blender) -> Annie keeps off it:
   # her models are unloaded at once and anything local runs on the CPU until it's free again.
   # Read from Windows' own per-process GPU counters (doesn't wake a sleeping GPU); her own
   # processes and Ollama don't count. Busy = others hold busy_mb or keep it busy_util % busy,
@@ -364,7 +364,7 @@ course:
   # course works best). Indexed on this laptop; the files are never changed or moved.
   enabled: true
   folders:
-    - ~/Documents/Sanae Course Material
+    - ~/Documents/Annie Course Material
   include_lecture_notes: true   # also search your saved meeting/lecture notes
   rescan_minutes: 10
   index: data/course.db
@@ -398,9 +398,9 @@ audio:
   # Give up if you say nothing for this long after the wake word
   no_speech_timeout_s: 5.0
   max_record_s: 15.0
-  # When Sanae's reply is a question, listen for your answer without the wake word
+  # When Annie's reply is a question, listen for your answer without the wake word
   follow_up: true
-  # ...for this long before going back to waiting for "Hey Sanae"
+  # ...for this long before going back to waiting for "Hey Annie"
   follow_up_timeout_s: 5.0
   # Conversation mode: after every reply keep listening this long, so follow-ups need no wake
   # word (0 = off; then only questions get a follow-up). Only your voice counts here (voice_id),
@@ -408,7 +408,7 @@ audio:
   conversation_s: 20
   # Start speaking the first sentence while the rest of the answer is still being written
   stream_replies: true
-  # Say "stop" (or "Sanae stop") to cut Sanae off, or "Hey Sanae" to cut it off and ask something new
+  # Say "stop" (or "Annie stop") to cut Annie off, or "Hey Annie" to cut it off and ask something new
   barge_in: true
   # Multiplier over measured background noise to count as speech
   vad_sensitivity: 3.0
@@ -435,7 +435,7 @@ stt:
   # pinning to the Zen 5c cores changes <= 3%, kept as harmless.)
   cpu_threads: 8
   # Words to expect; helps Whisper with commands and app/site names (quiet speech: 24% -> 19% errors)
-  prompt: "Voice commands to an assistant called Sanae: open YouTube, search for, close this tab, play the video, volume, Spotify, Chrome, Google."
+  prompt: "Voice commands to an assistant called Annie: open YouTube, search for, close this tab, play the video, volume, Spotify, Chrome, Google."
   # Optional fast engine for clear speech: Moonshine (~0.2 s vs ~1.8 s for Whisper), downloaded by
   # setup.ps1. Off by default: it misheard Alex's voice far more than Whisper does. Uncomment to try.
   # fast_model_dir: models/stt/sherpa-onnx-moonshine-base-en-int8
@@ -443,7 +443,7 @@ stt:
 
 tts:
   # natural: a Microsoft natural voice (needs NaturalVoiceSAPIAdapter). "Online" voices send the
-  # text of Sanae's replies to Microsoft to be spoken (what you say and everything else stays local);
+  # text of Annie's replies to Microsoft to be spoken (what you say and everything else stays local);
   # Piper takes over automatically when offline. piper: fully local. sapi: built-in Windows voice.
   # kokoro: more natural, ~0.45 s of CPU work per second of speech here (Piper ~0.05 s).
   # Voices were compared with scripts/tts_audition.py (data/voices/).
@@ -468,7 +468,7 @@ tts:
     voice_dir: models/voice/sanae      # acted clip per emotion + sounds/, made by scripts/make_voice.py
     port: 8766
     temperature: 0.7                   # lower = steadier takes (0.9 = the model's default)
-    say_as: {Sanae: "Sah-nye"}         # plain spellings for this voice (Piper's are phonemes)
+    say_as: {Annie: "Annie"}         # plain spellings for this voice (Piper's are phonemes)
     laughs:                            # "hehe" / "haha" in her words -> these recordings (sounds/<name>.wav)
       hehe: [giggle]
       haha: [giggle, giggle, laugh]
