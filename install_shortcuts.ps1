@@ -11,13 +11,13 @@ if (-not (Test-Path $icon)) { & $pythonw -c "from sanae.app import make_icon; ma
 $shell = New-Object -ComObject WScript.Shell
 $places = @([Environment]::GetFolderPath("Desktop"), (Join-Path ([Environment]::GetFolderPath("Programs")) ""))
 foreach ($dir in $places) {
-    $link = $shell.CreateShortcut((Join-Path $dir "Sanae.lnk"))
+    $link = $shell.CreateShortcut((Join-Path $dir "Annie.lnk"))
     $link.TargetPath = $pythonw
     $link.Arguments = "-m sanae.app"
     $link.WorkingDirectory = $root
     $link.IconLocation = "$icon,0"
-    $link.Description = "Sanae, your local voice assistant"
+    $link.Description = "Annie, your local voice companion"
     $link.Save()
-    Write-Host "Shortcut: $(Join-Path $dir 'Sanae.lnk')"
+    Write-Host "Shortcut: $(Join-Path $dir 'Annie.lnk')"
 }
-Write-Host "Done. Open Sanae from the Desktop or Start Menu (right-click it there to pin it to the taskbar)."
+Write-Host "Done. Open Annie from the Desktop or Start Menu (right-click it there to pin it to the taskbar)."
