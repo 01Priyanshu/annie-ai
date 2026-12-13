@@ -53,7 +53,7 @@ const SNAPSHOT = params.get("snapshot") === "1";
 const TEX = Number(params.get("tex") || 0);
 const DEBUG = params.get("debug") === "1";
 // mv = the model file's time: WebView2 caches the .vrm too, so a rebuilt model would never show
-const MODEL = (params.get("model") || "avatar/model.vrm") + (params.get("mv") ? `?v=${params.get("mv")}` : "");
+const MODEL = (params.get("model") || "avatar/annie.vrm") + (params.get("mv") ? `?v=${params.get("mv")}` : "");
 const SCALE = Number(params.get("scale") || 2);
 const BUBBLE = Number(params.get("bubble") || 0);
 const CLOSE_ASLEEP_S = Number(params.get("close_asleep") || 0);
