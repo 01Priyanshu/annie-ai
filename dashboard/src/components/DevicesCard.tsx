@@ -5,7 +5,7 @@ import { relative } from "../format";
 type Device = { id: string; name: string; kind: string; last_seen?: number; added?: number; legacy?: boolean };
 type Ask = { id: string; name: string; code: string; ip: string; status: string };
 
-/** Devices that may use Sanae (the phone, the old laptop...): approve new ones with your face, remove any. */
+/** Devices that may use Annie (the phone, the old laptop...): approve new ones with your face, remove any. */
 export default function DevicesCard() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [asks, setAsks] = useState<Ask[]>([]);
@@ -33,8 +33,8 @@ export default function DevicesCard() {
     <div className="vault-card">
       <div className="list-text">💻 Devices</div>
       <p className="drawer-note">
-        Everything that can use Sanae from elsewhere. A new one (your other laptop: open this laptop's Tailscale address in
-        its browser, or the Sanae client) asks first and shows a code; approve it here with your face.
+        Everything that can use Annie from elsewhere. A new one (your other laptop: open this laptop's Tailscale address in
+        its browser, or the Annie client) asks first and shows a code; approve it here with your face.
       </p>
       {message && <div className="privacy-msg">{message}</div>}
       {asks.map((a) => (
