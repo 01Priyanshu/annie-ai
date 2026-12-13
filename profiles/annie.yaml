@@ -27,6 +27,8 @@ audio:
 avatar:
   enabled: true
   renderer: vrm
+  model: avatar/annie.vrm
+  hair: long
   screen: "off"
 tts:
   # Preserve the upstream expressive voice engine and its female Piper fallback.
@@ -34,6 +36,7 @@ tts:
   engine: qwen
   piper_voice: models/piper/en_US-hfc_female-medium.onnx
   qwen:
+    voice_dir: models/voice/annie
     say_as:
       Annie: Annie
 safety:
