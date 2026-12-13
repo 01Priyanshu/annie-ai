@@ -1252,7 +1252,7 @@ def run_enroll_voice(cfg):
         s = vid.score(_as_float(test))
         if s is not None:
             print(f"     similarity {s:.2f} (threshold {vid.threshold}): {'recognised' if s >= vid.threshold else 'NOT recognised'}")
-    print(f"\nSaved your voiceprint to {vid.profile_path}. Restart Sanae to use it.")
+    print(f"\nSaved your voiceprint to {vid.profile_path}. Restart Annie to use it.")
 
 
 def run_wake_test(cfg):
@@ -1388,7 +1388,7 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
             say("I didn't recognise your voice, and your phone isn't connected, so I won't do that.")
             return False
         say("I didn't recognise your voice. Approve it on your phone if it was you.")
-        return approvals.wait(prompt + " (Sanae didn't recognise the voice.)",
+        return approvals.wait(prompt + " (Annie didn't recognise the voice.)",
                               (cfg.get("phone", {}) or {}).get("approval_timeout_s", 90))
 
     def confirm(prompt: str) -> bool:
@@ -1539,7 +1539,7 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
         # of Sanae's own voice die down first so it isn't recorded as an answer.
         time.sleep(0.3)
         mic.flush()
-        print("👂 Listening (reply to Sanae, no need to say the wake word)...")
+        print("👂 Listening (reply to Annie, no need to say the wake word)...")
         return listen(a.get("follow_up_timeout_s", 5.0))
 
     conversation_s = float(a.get("conversation_s", 0) or 0)
@@ -1838,7 +1838,7 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="sanae", description="Local voice assistant")
+    parser = argparse.ArgumentParser(prog="annie", description="Local voice assistant")
     parser.add_argument("--text", action="store_true", help="Type instead of talking (no mic needed)")
     parser.add_argument("--config", help="Path to config.yaml")
     parser.add_argument("--list-devices", action="store_true", help="Show audio devices and exit")
