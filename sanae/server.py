@@ -197,7 +197,7 @@ class BodyLimit:
 
 
 def create_app(rt: Runtime) -> FastAPI:
-    app = FastAPI(title="Sanae", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    app = FastAPI(title="Annie", docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.add_middleware(BodyLimit)
     cfg = rt.ctx.cfg
     host = cfg.llm.host.rstrip("/")
@@ -283,7 +283,7 @@ def create_app(rt: Runtime) -> FastAPI:
     # ----- phone: pairing, voice in, voice out -----
     @app.get("/api/ping")
     def ping(request: Request):
-        return {"ok": True, "name": rt.info.get("name", "Sanae"), "mode": rt.info.get("mode"),
+        return {"ok": True, "name": rt.info.get("name", "Annie"), "mode": rt.info.get("mode"),
                 "local": local(request)}
 
     @app.get("/api/pair")
@@ -462,7 +462,7 @@ def create_app(rt: Runtime) -> FastAPI:
         live = LiveCall(send, send, transcribe, answer, voice_wav, ends=ENDS, on_cut=cut)
         live.split_first = (cfg.tts.get("engine") or "") == "qwen"
         call.start()
-        line = call.opener(getattr(getattr(ctx, "persona", None), "name", "Sanae"))
+        line = call.opener(getattr(getattr(ctx, "persona", None), "name", "Annie"))
         why = "They called you from their phone; you picked up"
         planned = getattr(ctx, "calls", None)
         rang = planned.answered(socket.query_params.get("ring", "")) if planned is not None else None
@@ -757,7 +757,7 @@ def create_app(rt: Runtime) -> FastAPI:
 
     def dev():
         if getattr(rt.ctx, "dev", None) is None:
-            raise HTTPException(503, "changing Sanae from the phone is turned off (dev.enabled in config.yaml)")
+            raise HTTPException(503, "changing Annie from the phone is turned off (dev.enabled in config.yaml)")
         return rt.ctx.dev
 
     @app.post("/api/dev/request")
@@ -889,7 +889,7 @@ def create_app(rt: Runtime) -> FastAPI:
         name = Path(name).name
         ext = Path(name).suffix.lower()
         if ext not in TYPES:
-            raise HTTPException(400, f"Sanae can read {', '.join(sorted(TYPES))} files")
+            raise HTTPException(400, f"Annie can read {', '.join(sorted(TYPES))} files")
         body = await request.body()
         if not body or len(body) > 50 * 2**20:
             raise HTTPException(400, "send the file (up to 50 MB)")
@@ -1094,7 +1094,7 @@ def create_app(rt: Runtime) -> FastAPI:
         rt.bus.publish("reminder", {"action": "cancelled", "id": reminder_id})
         return {"ok": True}
 
-    # ----- events (Sanae's calendar; the phone shows them in its "Sanae" calendar) -----
+    # ----- events (Sanae's calendar; the phone shows them in its "Annie" calendar) -----
     def events_store():
         if rt.ctx.events is None:
             raise HTTPException(503, "events need memory turned on")
@@ -1280,7 +1280,7 @@ def create_app(rt: Runtime) -> FastAPI:
     else:
         @app.get("/", response_class=HTMLResponse)
         def placeholder():
-            return ("<h2 style='font-family:sans-serif'>Sanae API is running.</h2>"
+            return ("<h2 style='font-family:sans-serif'>Annie API is running.</h2>"
                     "<p style='font-family:sans-serif'>Build the dashboard: <code>cd dashboard && npm install "
                     "&& npm run build</code>. API docs: <a href='/api/docs'>/api/docs</a></p>")
 
