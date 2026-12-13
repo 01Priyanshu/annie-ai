@@ -14,14 +14,14 @@ if (-not (Test-Path "personal.yaml")) {
 }
 
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "setup.ps1")
-if ($LASTEXITCODE -ne 0) { throw "Upstream setup failed. Review its error above, then rerun setup_annie.ps1." }
+if ($LASTEXITCODE -ne 0) { throw "Dependency setup failed. Review its error above, then rerun setup_annie.ps1." }
 
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
-$avatar = Join-Path $PSScriptRoot "dashboard\public\avatar\sanae.vrm"
+$avatar = Join-Path $PSScriptRoot "dashboard\public\avatar\annie.vrm"
 if (-not (Test-Path $avatar)) {
-    Write-Host "Building the original VRM character from the upstream sample pipeline..."
-    & $python -m sanae.avatar.lookalike
-    if ($LASTEXITCODE -ne 0) { throw "Avatar build failed. A matching VRM supplied by Manas can also be placed at dashboard\public\avatar\sanae.vrm." }
+    Write-Host "Building Annie: chestnut hair, a soft blue outfit and matching headphones..."
+    & $python -m annie.avatar --build
+    if ($LASTEXITCODE -ne 0) { throw "Avatar build failed. Review its error above, then rerun setup_annie.ps1." }
 } else {
     Write-Host "Keeping the existing VRM character."
 }
