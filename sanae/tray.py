@@ -14,7 +14,7 @@ from typing import Callable
 log = logging.getLogger(__name__)
 
 
-FACE = Path(__file__).parent / "app" / "sanae-face.png"     # her face in a glowing ring (the app icon)
+FACE = Path(__file__).parent / "app" / "annie-face.png"     # her face in a glowing ring (the app icon)
 
 
 def _icon_image(paused: bool = False):
@@ -75,7 +75,7 @@ class Tray:
             pystray.Menu.SEPARATOR,
             item(f"Quit {self.name}", self._quit),
         )
-        self.icon = pystray.Icon("sanae", _icon_image(), f"{self.name}: listening", menu)
+        self.icon = pystray.Icon("annie", _icon_image(), f"{self.name}: listening", menu)
         self.icon.run_detached()
         return self
 
