@@ -1,3 +1,9 @@
+# Hey Annie — full Sanae-based edition
+
+Personalized for Priyanshu from **[Manas Khare’s Hey Sanae](https://github.com/ManasKhare3005/hey-sanae)**. Start with **[ANNIE.md](ANNIE.md)** for the Annie profile, Windows setup, native desktop launcher and asset requirements. Manas’s original source history, documentation and LICENSE are retained below. This repository contains the full upstream application, rather than the earlier independent Annie starter.
+
+---
+
 <div align="center">
 
 <img src="docs/images/sanae.png" alt="Sanae, a 3D anime-style character with long dark hair, headphones and a varsity jacket" height="340">
