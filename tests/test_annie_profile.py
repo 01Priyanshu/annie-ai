@@ -1,0 +1,45 @@
+"""Check the effective Annie identity and local desktop profile without devices/models."""
+from pathlib import Path
+
+import yaml
+
+from sanae.config import apply_persona, merge
+from sanae.persona import load_persona
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def effective_profile():
+    config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+    merge(config, yaml.safe_load((ROOT / "profiles" / "annie.yaml").read_text(encoding="utf-8")))
+    apply_persona(config, ROOT / "persona.yaml")
+    return config
+
+
+def test_annie_name_reaches_prompt_and_wake_detector():
+    cfg = effective_profile()
+    persona = load_persona(ROOT / "persona.yaml")
+    assert cfg["assistant"]["name"] == "Annie"
+    assert cfg["assistant"]["user_name"] == "Priyanshu"
+    assert cfg["wake_word"]["phrase"] == "Hey Annie"
+    assert "You are Annie" in persona.prompt("Priyanshu")
+
+
+def test_local_profile_does_not_enable_cloud_chat_or_photo_calls():
+    cfg = effective_profile()
+    assert cfg["brain"]["chat"] is False
+    assert cfg["brain"]["cloud"] is False
+    assert cfg["vision"]["cloud"] is False
+    assert cfg["safety"]["confirm_risky"] is True
+
+
+def test_original_desktop_and_conversation_features_remain_enabled():
+    cfg = effective_profile()
+    assert cfg["avatar"]["enabled"] is True
+    assert cfg["avatar"]["renderer"] == "vrm"
+    assert cfg["audio"]["conversation_s"] == 20
+    assert cfg["audio"]["stream_replies"] is True
+    assert cfg["audio"]["barge_in"] is True
+    assert cfg["audio"]["input_device"] == 2
+    assert cfg["audio"]["output_device"] == 5
+    assert "female" in cfg["tts"]["piper_voice"]
