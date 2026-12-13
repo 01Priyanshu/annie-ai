@@ -98,7 +98,7 @@ export default function Conversation({ messages, connected, userName, emotion }:
         />
         {isRemote() && (
           <button type="button" className={`btn ${talking ? "deny" : ""}`} disabled={!connected || busy}
-            title="Talk (Ctrl+Alt+Y in the Sanae client)" onClick={() => talk().catch((e) => setError(e instanceof Error ? e.message : "Mic didn't work"))}>
+            title="Talk (Ctrl+Alt+Y in the Annie client)" onClick={() => talk().catch((e) => setError(e instanceof Error ? e.message : "Mic didn't work"))}>
             {talking ? "■ Send" : "🎤"}
           </button>
         )}
