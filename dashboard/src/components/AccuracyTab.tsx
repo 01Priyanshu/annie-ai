@@ -4,7 +4,7 @@ import type { EvalData } from "../types";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-/** Command accuracy test: how often Sanae picks the right action, and how fast (evals/commands.yaml). */
+/** Command accuracy test: how often Annie picks the right action, and how fast (evals/commands.yaml). */
 export default function AccuracyTab() {
   const [data, setData] = useState<EvalData | null>(null);
   useEffect(() => { api.evals().then(setData).catch(() => setData({ runs: [], latest: null })); }, []);
@@ -13,7 +13,7 @@ export default function AccuracyTab() {
   if (!latest) {
     return (
       <div className="drawer-body">
-        <p className="drawer-note">No test runs yet. In the project folder run <code>.\.venv\Scripts\python -m sanae.evals</code>:
+        <p className="drawer-note">No test runs yet. In the project folder run <code>.\.venv\Scripts\python -m annie.evals</code>:
           about 90 realistic commands go to the real model with every tool stubbed (nothing happens on the laptop or phone).</p>
       </div>
     );
