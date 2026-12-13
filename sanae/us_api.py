@@ -630,7 +630,7 @@ def register(app: FastAPI, rt, stt=None, voice_wav=None):
             return {"ok": True}
         if action == "start":
             call.start()
-            line = call.opener(getattr(getattr(ctx, "persona", None), "name", "Sanae"))
+            line = call.opener(getattr(getattr(ctx, "persona", None), "name", "Annie"))
             agent = getattr(ctx, "agent", None)
             if agent is not None:
                 agent.add_said(line, "They called you from their phone; you picked up")
