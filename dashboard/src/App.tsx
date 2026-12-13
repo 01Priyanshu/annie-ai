@@ -55,7 +55,7 @@ export default function App() {
       </footer>
 
       {!sanae.connected && (
-        <div className="offline-banner">{assistantName()} is asleep. Start her with <code>start_sanae.bat</code> (reconnecting by itself)…</div>
+        <div className="offline-banner">{assistantName()} is asleep. Start her with <code>start_annie.bat</code> (reconnecting by itself)…</div>
       )}
       <Drawer open={drawer} onClose={close} onTab={setDrawer} revision={sanae.revision} />
     </div>
