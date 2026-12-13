@@ -1,8 +1,8 @@
 # Sanae configuration. Edit freely; restart Sanae to apply.
 
 assistant:
-  name: Sanae
-  user_name: friend
+  name: Annie
+  user_name: Priyanshu
   # How many tool-calling rounds the agent may take for one request
   max_steps: 8
 
@@ -52,7 +52,7 @@ vision:
   enabled: true
   # Claude looks first (needs brain.cloud; nothing loads on the laptop, ~3-5 s). "Let this be a
   # secret between us" / "keep it private" with a photo = the local model below looks instead.
-  cloud: true
+  cloud: false
   # qwen3-vl:4b-instruct (2026-12-07, test flyer): 9/9 details exact, 3.9 s cold / 1.1 s warm, ~3.1 GB.
   # gemma3:4b: also 9/9 but 6.6 / 1.8 s, got the colours wrong, and pushed the chat model out.
   # Use the -instruct tag: plain qwen3-vl:4b is the thinking build and answered with nothing.
@@ -218,7 +218,7 @@ brain:
   # Live chat stays local. Private things never leave (cloudbrain.py: hard moments, private
   # notebook pages, health, sensitive topics; names swapped). Every call is logged, as sent,
   # to data/brain/sent-YYYY-MM.jsonl. Off = everything stays local, as before.
-  cloud: true
+  cloud: false
   model: sonnet
   daily_calls: 30
   daily_photos: 40          # photos Claude looks at a day (vision.cloud); past it the local model looks
@@ -228,7 +228,7 @@ brain:
   # memory, her own lines (claudemind.py). The local model only for "let this be a secret between
   # us" (and secret_min after it; "secret's over" ends it), comfort mode, anything touching an
   # earlier secret, and when Claude fails. Off = the local model answers, as before.
-  chat: true
+  chat: false
   chat_daily_calls: 600     # past it, the local model for the rest of the day
   chat_timeout_s: 90
   secret_min: 30
