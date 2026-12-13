@@ -23,16 +23,16 @@ from ..config import ROOT, load_config
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).resolve().parent
-ICON = HERE / "sanae.ico"
+ICON = HERE / "annie.ico"
 def _name() -> str:
     try:
         return load_config().assistant.name
     except Exception:
-        return "Sanae"
+        return "Annie"
 
 
 TITLE = _name()                      # the persona's name (persona.yaml)
-APP_ID = "Sanae.Desktop"            # groups the window under its own taskbar icon, not Python's
+APP_ID = "Annie.Desktop"            # groups the window under its own taskbar icon, not Python's
 
 
 def pythonw() -> str:
@@ -49,7 +49,7 @@ def launch_detached(*args: str):
 
 def open_app():
     """Show the Sanae window (starts it, or brings the open one to the front). Used by the tray and overlay."""
-    launch_detached("-m", "sanae.app")
+    launch_detached("-m", "annie.app")
 
 
 class AppApi:
@@ -71,7 +71,7 @@ class AppApi:
     def start(self):
         if self.status()["online"]:
             return {"ok": True}
-        launch_detached("-m", "sanae", "--tray")
+        launch_detached("-m", "annie", "--tray")
         self._starting_until = time.monotonic() + 120         # Whisper + models take a while
         return {"ok": True}
 
@@ -88,7 +88,7 @@ def make_icon(path: Path = ICON):
     that's missing, the old cyan orb."""
     from PIL import Image, ImageDraw, ImageFilter
 
-    face = HERE / "sanae-face.png"
+    face = HERE / "annie-face.png"
     if face.exists():
         Image.open(face).convert("RGBA").save(path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
         return path
@@ -151,7 +151,7 @@ def main():
 
     from ..winutil import single_instance
 
-    instance = single_instance("SanaeApp")               # noqa: F841 (held while open)
+    instance = single_instance("AnnieApp")               # noqa: F841 (held while open)
     if instance is None:
         _focus_existing()
         return
