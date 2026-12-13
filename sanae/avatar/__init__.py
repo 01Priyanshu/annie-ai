@@ -50,7 +50,7 @@ STATS = ROOT / "data" / "avatar-stats.json"
 SNAPSHOT = ROOT / "data" / "avatar-snapshot.png"
 POSITION = ROOT / "data" / "avatar-position.json"     # where she was dragged to (window pixels)
 SIZE = (400, 420)                  # head and upper body, with room for her hands either side
-TITLE = "Sanae avatar"
+TITLE = "Annie avatar"
 
 # Fullscreen windows from these never hide the avatar (browsers, video, desktop): only games do
 NOT_GAMES = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe",
