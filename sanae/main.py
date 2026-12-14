@@ -42,7 +42,8 @@ from .tools.registry import ToolRegistry
 
 log = logging.getLogger("sanae")
 
-CANCEL_PHRASES = ("never mind", "nevermind", "cancel", "forget it", "nothing")
+CANCEL_PHRASES = ("never mind", "nevermind", "cancel", "forget it", "nothing", "nothing nothing",
+                  "nothing nothing avoid", "avoid", "ignore that", "leave it", "stop", "stop talking", "shut up")
 # What speech-to-text tends to "hear" in near-silence or in the tail of Sanae's own voice
 PHANTOM_PHRASES = {"thank you", "thanks", "thanks for watching", "you", "bye", "okay", "uh", "um", "hmm"}
 
@@ -59,7 +60,8 @@ def is_question(reply: str) -> bool:
 
 def converse(first_text: str, respond, listen_again, follow_up: bool = True,
              on_heard=lambda t: None, on_idle=lambda: None,
-             interrupted=lambda: None, listen_new=None, keep_listening=None, accept=lambda: True) -> int:
+             interrupted=lambda: None, listen_new=None, keep_listening=None, accept=lambda: True,
+             accept_first: bool = False) -> int:
     """Run one exchange, then keep going while Sanae's reply is a question.
 
     respond(text) -> reply (after speaking it); listen_again() -> transcript or ''.
@@ -68,12 +70,14 @@ def converse(first_text: str, respond, listen_again, follow_up: bool = True,
     voice: a video, someone else in the room) and goes back to the wake word. Returns how many
     requests were handled.
     """
+    if accept_first and first_text and not accept():
+        return 0  # A false wake from a video or another speaker must not answer or act.
     text, handled = first_text, 0
     while True:
         if not text:
             on_idle()
             return handled
-        if text.lower().strip(" .!?") in CANCEL_PHRASES:
+        if " ".join(re.sub(r"[,.!?]+", " ", text.lower()).split()) in CANCEL_PHRASES:
             respond(None)
             return handled
         on_heard(text)
@@ -1743,7 +1747,7 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
                          sleep_models, controls, *((toggle_avatar, reset_avatar) if (cfg.get("avatar", {}) or {}).get("enabled")
                                                    else (None, None)),
                          wake=wake_models, asleep=lambda: ctx.models_asleep).start()
-    if not os.environ.get("SANAE_QUIET_START"):    # set by restarts at night / in the background
+    if a.get("startup_greeting", True) and not os.environ.get("SANAE_QUIET_START"):    # set by restarts at night / in the background
         speaker.wait_voice(30)                             # her first words in her own voice (~15 s to load)
         persona = getattr(agent, "persona", None)          # "Hey, I'm back!" (persona.yaml notify.back)
         say_main((persona.line("back") if persona is not None else "") or "Hey, I'm back!")
@@ -1768,6 +1772,8 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
                 if not announcements.empty():
                     item = announcements.get()
                     kind = item[0] if isinstance(item, tuple) else ""
+                    if kind in ("chat", "game") and not a.get("proactive_speech", True):
+                        continue
                     chat = kind == "chat"                  # ("chat", line): she's starting a conversation
                     game = kind == "game"                  # ("game", line): a quick in-game reaction, nothing more
                     text = spoken_line(item[1]) if chat else item[1] if game else item
@@ -1812,7 +1818,8 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
                                    follow_up=a.get("follow_up", True),
                                    on_heard=lambda t: print(f"🗣  you: {t}"), on_idle=idle,
                                    interrupted=lambda: cut["kind"], listen_new=lambda: listen(a.no_speech_timeout_s),
-                                   keep_listening=keep_listening if conversation_s > 0 else None, accept=your_voice)
+                                   keep_listening=keep_listening if conversation_s > 0 else None, accept=your_voice,
+                                   accept_first=bool(a.get("require_owner", False)))
                 if briefing is not None and handled and briefing_after():
                     brief(briefing, after_request=True)        # answered their request; now the rundown
             wake.reset()
