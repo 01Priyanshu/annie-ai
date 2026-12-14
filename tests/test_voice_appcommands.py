@@ -87,3 +87,28 @@ def test_single_name_has_its_own_keyword_threshold(tmp_path, monkeypatch):
     lines = keywords.read_text(encoding="utf-8").splitlines()
     assert lines[0].endswith(":6.0 #0.02 @HEY_ANNIE")
     assert lines[1].endswith(":2.0 #0.12 @ANNIE")
+
+@pytest.mark.parametrize("owner", [True, False])
+def test_initial_wake_command_is_gated_before_any_answer_or_action(owner):
+    from sanae.main import converse
+    answered, heard = [], []
+    def unexpected_listen():
+        pytest.fail("Command mode must not record a follow-up")
+    def respond(text):
+        answered.append(text)
+        return "Anything else?"
+    count = converse("Open WhatsApp", respond, unexpected_listen, follow_up=False,
+                     on_heard=heard.append, accept=lambda: owner, accept_first=True)
+    assert count == (1 if owner else 0)
+    assert answered == (["Open WhatsApp"] if owner else [])
+    assert heard == answered
+
+
+@pytest.mark.parametrize("phrase", ["Nothing, nothing, avoid.", "Stop talking!", "Cancel"])
+def test_spoken_cancellation_does_not_become_an_app_or_search_request(phrase):
+    from sanae.main import converse
+    calls = []
+    count = converse(phrase, lambda text: calls.append(text), lambda: pytest.fail("Unexpected recording"),
+                     follow_up=False, accept=lambda: True, accept_first=True)
+    assert count == 0
+    assert calls == [None]
