@@ -28,9 +28,9 @@ def app_open_route(text, aliases=(), assistant_name="Annie", origin="voice"):
         destination = "phone" if device.group(1).lower() == "phone" else "laptop"
         target = target[:device.start()].strip()
     target = re.sub(r"^(?:the|my)\s+", "", target, flags=re.I)
-    target = re.sub(r"\s+(?:app|application|program)$", "", target, flags=re.I)
     target = " ".join(target.lower().split())
-    target = {"whats app": "whatsapp", "what's app": "whatsapp"}.get(target, target)
+    target = re.sub(r"^what'?s\s+app\b", "whatsapp", target)
+    target = re.sub(r"\s+(?:app|application|program)$", "", target, flags=re.I)
     known = COMMON_APPS | {str(name).lower().strip() for name in aliases}
     if target not in known:
         return None  # Complex actions, URLs, files and unknown names keep their existing routes.
