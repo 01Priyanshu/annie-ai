@@ -17,6 +17,29 @@ function Check($what) {
     if ($LASTEXITCODE -ne 0) { Fail "$what failed (exit code $LASTEXITCODE). Scroll up for the error." }
 }
 
+# Docker is optional. Windows PowerShell 5.1 can turn redirected native stderr
+# into a terminating NativeCommandError under ErrorActionPreference=Stop.
+function Start-OptionalSearch {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        Warn "Docker not installed; Annie will search with DuckDuckGo. Install Docker Desktop for private search."
+        return
+    }
+    try {
+        docker info *> $null
+        if ($LASTEXITCODE -ne 0) {
+            Warn "Docker Desktop isn't running; Annie will use DuckDuckGo. Start Docker Desktop and rerun setup for private search."
+            return
+        }
+        docker compose up -d
+        if ($LASTEXITCODE -ne 0) {
+            throw "Docker Compose exited with code $LASTEXITCODE."
+        }
+        Info "Search ready at http://127.0.0.1:8888"
+    } catch {
+        Warn "Private search is unavailable; Annie will use DuckDuckGo. Start Docker Desktop and rerun setup to enable SearXNG."
+    }
+}
+
 # Returns the path of a Python 3.10-3.12 interpreter, or $null
 function Find-Python {
     $candidates = @()
@@ -199,17 +222,7 @@ if (-not (Test-Path $envFile)) {
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
     "SEARXNG_SECRET=" + (($bytes | ForEach-Object { $_.ToString("x2") }) -join "") | Set-Content -Encoding ascii $envFile
 }
-if (Get-Command docker -ErrorAction SilentlyContinue) {
-    docker info *> $null
-    if ($LASTEXITCODE -eq 0) {
-        docker compose up -d; Check "Starting SearXNG"
-        Info "Search ready at http://127.0.0.1:8888"
-    } else {
-        Warn "Docker Desktop isn't running. Start it, then run: docker compose up -d  (Annie uses DuckDuckGo until then)"
-    }
-} else {
-    Warn "Docker not installed; Annie will search with DuckDuckGo. Install Docker Desktop for private search."
-}
+Start-OptionalSearch
 
 # 5. Ollama ---------------------------------------------------------------------
 Step "Checking Ollama"
