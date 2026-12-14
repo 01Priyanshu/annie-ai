@@ -44,14 +44,17 @@ Quit Annie from her tray and close her app/previous avatar window. Keep Ollama r
 
 ~~~powershell
 git pull --ff-only
+.\.venv\Scripts\python -m pip install "pycaw>=20260921"
 npm.cmd --prefix .\dashboard ci
 npm.cmd --prefix .\dashboard run build
 .\start_annie.bat
 ~~~
 
-Say "Annie", wait for the chime, then "Open Chrome and play Taarak Mehta Ka Ooltah Chashmah on YouTube". "Resume the video" and "Pause the video" control Chrome playback. Clear app/media commands bypass language-model planning and conversational context retrieval. Video lookup still needs internet access.
+Say "Annie", wait for the chime, then "Open Chrome and play Taarak Mehta Ka Ooltah Chashmah on YouTube". "Resume the video", "Pause the video" and "Stop" control the current Chrome media session, including a video opened manually after an earlier Annie request. "Increase the volume", "Decrease the volume", "Set volume to 40 percent", "Mute" and "Unmute" control the current Windows default output. These volume commands affect all sound on that output, including Annie. Clear app/media commands bypass language-model planning and conversational context retrieval. Video lookup still needs internet access.
 
 Playback opens a direct watch link in your selected Chrome profile. Windows media controls check the matching video's playback state. If autoplay needs a click, Windows UI Automation attempts the Play button only in a Chrome window showing that exact video URL. Annie reports unconfirmed playback honestly; login prompts, unavailable videos, ads, localized controls or disabled Windows media integration can still need user interaction. Other apps and unrelated video titles are not playback targets.
+
+With audio.require_owner enabled, a microphone recording needs a positive enrolled-owner match before Whisper transcription, chat publication, speech backchannels or commands. Unknown identity, a missing profile and voice-check errors are rejected silently. An early speaker check returns continuous background speech to wake detection promptly. Run annie.bat --enroll-voice if the local voice profile is missing. Automatic conversation follow-ups and proactive chatter remain off in the personal profile. Speaker recognition reduces background triggers; it is not acoustic echo cancellation or a guarantee against every recording.
 
 The avatar follows the speech envelope and vowel shapes. VRoid mesh-level and primitive-level morph names are supported, and vowel weights are applied after expression updates. A speaking-stage fallback keeps her mouth moving if a speech-start event is missed. Rebuilding the dashboard is required after animation code changes; rebuilding the character model is unnecessary for this update.
 
