@@ -21,7 +21,9 @@ def test_annie_name_reaches_prompt_and_wake_detector():
     persona = load_persona(ROOT / "persona.yaml")
     assert cfg["assistant"]["name"] == "Annie"
     assert cfg["assistant"]["user_name"] == "Priyanshu"
-    assert cfg["wake_word"]["phrase"].split("|")[0] == "Hey Annie"
+    phrases = cfg["wake_word"]["phrase"].split("|")
+    assert phrases[0] == "Hey Annie"
+    assert "Annie" in phrases
     assert "You are Annie" in persona.prompt("Priyanshu")
 
 
@@ -37,7 +39,8 @@ def test_original_desktop_and_conversation_features_remain_enabled():
     cfg = effective_profile()
     assert cfg["avatar"]["enabled"] is True
     assert cfg["avatar"]["renderer"] == "vrm"
-    assert cfg["audio"]["conversation_s"] == 20
+    assert cfg["audio"]["conversation_s"] == 0
+    assert cfg["audio"]["follow_up"] is False
     assert cfg["audio"]["stream_replies"] is True
     assert cfg["audio"]["barge_in"] is True
     assert cfg["audio"]["input_device"] is None
