@@ -10,9 +10,14 @@ vision:
   cloud: false
 llm:
   fast_model: qwen3:4b-instruct
+  # A fixed speed threshold can misclassify normal RTX 3050 performance.
+  slow_prompt_reload: false
   num_ctx: 8192
   # Tool definitions and the system prompt can exceed 2k even for a short request.
   tight_num_ctx: 8192
+gpu_guard:
+  # Keep desktop WebView activity from repeatedly moving chat onto the CPU.
+  enabled: false
 wake_word:
   sherpa:
     # Calibrated on Priyanshu's laptop microphone: 3 speech hits, 0 quiet hits.
