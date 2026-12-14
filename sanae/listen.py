@@ -58,6 +58,8 @@ def listen_for_command(
     is_complete: Callable[[str], bool] = looks_complete,
     backchannel: Callable[[], None] | None = None,
     backchannel_after_talking_s: float = 3.0,
+    validate_speaker: Callable[[np.ndarray], bool] | None = None,
+    speaker_check_s: float = 1.5,
 ) -> str:
     """Record until the speaker is done and return the transcript ('' if nothing was said)."""
     frame_s = FRAME / mic.sample_rate
@@ -69,6 +71,7 @@ def listen_for_command(
     started_at = time.monotonic()
     spoke_at = 0.0                          # `elapsed` when they started talking
     nodded = False
+    speaker_checked = False
 
     def audio_so_far() -> np.ndarray:
         return np.concatenate(frames).astype(np.float32) / 32768.0
@@ -93,6 +96,11 @@ def listen_for_command(
             continue
 
         frames.append(frame)
+        if validate_speaker is not None and not speaker_checked and elapsed - spoke_at >= speaker_check_s:
+            speaker_checked = True
+            if not validate_speaker(audio_so_far()):
+                log.info("ignored background speaker; returning to wake detection")
+                return ""
         if loud:
             silent_for = 0.0
             early = None                    # still talking: an early transcript would be stale
