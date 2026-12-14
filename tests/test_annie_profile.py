@@ -40,6 +40,6 @@ def test_original_desktop_and_conversation_features_remain_enabled():
     assert cfg["audio"]["conversation_s"] == 20
     assert cfg["audio"]["stream_replies"] is True
     assert cfg["audio"]["barge_in"] is True
-    assert cfg["audio"]["input_device"] == 2
-    assert cfg["audio"]["output_device"] == 5
+    assert cfg["audio"]["input_device"] is None
+    assert cfg["audio"]["output_device"] is None
     assert "female" in cfg["tts"]["piper_voice"]
