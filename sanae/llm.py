@@ -74,7 +74,7 @@ class OllamaClient:
                  num_predict: int | None = None, gpu_layers: dict[str, int] | None = None,
                  stream_deadline_s: float = 120, vram_free: Callable[[], int | None] | None = None,
                  tight_free_mb: int = 2800, tight_num_ctx: int = 2048,
-                 tight_free: dict[str, int] | None = None):
+                 tight_free: dict[str, int] | None = None, reload_slow: bool = True):
         self.host = host.rstrip("/")
         self.stream_deadline_s = stream_deadline_s   # the whole streamed reply, start to finish
         self.keep_alive = keep_alive
@@ -91,6 +91,7 @@ class OllamaClient:
         self.tight_free_mb = tight_free_mb
         self.tight_free = dict(tight_free or {})   # model -> MB it needs free, if not tight_free_mb
         self.tight_num_ctx = tight_num_ctx
+        self.reload_slow = reload_slow  # Fixed speed cutoffs are not portable across GPUs.
         self._tight: set[str] = set()            # models to load the gentle way for now
         # Another app needs the GPU right now (gpuguard.GpuGuard.busy): run on the CPU, load nothing ahead
         self.yield_gpu: Callable[[], bool] | None = None
@@ -132,7 +133,7 @@ class OllamaClient:
         """Two badly slow prompts in a row: reload the model in the background (at most every 10 min).
         If other programs hold the VRAM a reload lands in the same place, so it's loaded gently instead,
         and from then on left alone."""
-        if model in self._tight:
+        if not self.reload_slow or self.yielding() or model in self._tight:
             return
         n, ns = data.get("prompt_eval_count") or 0, data.get("prompt_eval_duration") or 0
         if n < SLOW_MIN_TOKENS or not ns:
