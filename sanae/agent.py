@@ -577,6 +577,17 @@ class Agent:
         if on_text is not None:
             on_text = TimeFilter(on_text)     # "good morning" at 1 PM is swapped before it's spoken
         visitor = self.guests.get(guest) if guest and self.guests is not None else None
+        quick_route = None
+        if visitor is None and vault_route is None:
+            from .appcommands import app_open_route
+            from .mediacommands import media_route
+
+            cfg = getattr(self.registry.context, "cfg", {}) or {}
+            aliases = cfg.get("apps", {}) if hasattr(cfg, "get") else {}
+            quick_route = (media_route(user_text, self.name, current_origin())
+                           or app_open_route(user_text, aliases, self.name, current_origin()))
+            if quick_route is not None and quick_route[0] not in self.registry.tools:
+                quick_route = None
         if visitor is not None:
             history = self.guests.history(visitor, d)
             content += f"\n({self.guests.note(visitor, d)})"
@@ -587,12 +598,12 @@ class Agent:
             earlier = self.conv.note()
             if earlier:
                 content += f"\n({earlier})"
-            memories = self.recall(user_text) if self.recall else None
+            memories = self.recall(user_text) if self.recall and quick_route is None else None
             if memories:
                 # In the user message, not the system prompt, so the cached prompt prefix still matches
                 content += f"\n(You remember: {memories})"
             try:
-                for n in (self.notes(user_text) if self.notes else []):
+                for n in (self.notes(user_text) if self.notes and quick_route is None else []):
                     content += f"\n({n})"
             except Exception as exc:                  # never let a hint break a request
                 log.debug("request notes failed: %s", exc)
@@ -615,7 +626,8 @@ class Agent:
         model = self.fast_model
         self._user_text = user_text
         self._read_others: list[str] = []     # whose text this turn has read so far (prompt injection guard)
-        names = self.guests.tools(self.registry.tools) if visitor is not None else self._tool_names(user_text)
+        names = ([quick_route[0]] if quick_route is not None else
+                 self.guests.tools(self.registry.tools) if visitor is not None else self._tool_names(user_text))
         tools = self.registry.schemas(names) + [ESCALATE_TOOL]
         answer = None
         after = ""                            # Claude's line for when its tool calls succeed (claudemind.py)
