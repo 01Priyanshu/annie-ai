@@ -6,6 +6,13 @@ brain:
   chat: false
   cloud: false
   background: local
+browser:
+  # Open the user's normal Chrome session in the explicitly selected profile.
+  enabled: false
+  chrome_profile: Profile 3
+  chrome_executable: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+apps:
+  google chrome: chrome
 vision:
   cloud: false
 llm:
