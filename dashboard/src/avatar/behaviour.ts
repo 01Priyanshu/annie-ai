@@ -405,7 +405,8 @@ export class Behaviour {
     }
 
     // Speaking: mouth shapes, beats on stressed words, tone from the words
-    let open = 0;
+    // Keep the mouth moving during a speaking stage even if a speech-start event was missed.
+    let open = mode === "speaking" && !link.speech ? 0.35 + 0.25 * Math.sin(performance.now() / 90) : 0;
     const vis = [0, 0, 0, 0, 0];
     let haveVis = false;
     const sp = link.speech;
@@ -602,6 +603,15 @@ export class Behaviour {
       this.set("ou", 0);
       this.set("ee", 0);
     }
+    // Apply raw vowel morphs after vrm.update, too. Some VRM exports omit preset bindings
+    // or another expression overwrites them; the visible mesh still needs the same speech weights.
+    const vowelNames = ["aa", "ih", "ou", "ee", "oh"];
+    const channels: Channel[] = ["vowelAa", "vowelIh", "vowelOu", "vowelEe", "vowelOh"];
+    channels.forEach((channel, i) => {
+      const preset = this.names[vowelNames[i]];
+      const measured = preset ? this.vrm.expressionManager?.getValue(preset) : undefined;
+      this.face.values[channel] = measured ?? (i === 0 ? this.mouth * 0.55 : 0);
+    });
   }
 
   private blinkSoon() {
