@@ -10,7 +10,9 @@ vision:
   cloud: false
 llm:
   fast_model: qwen3:4b-instruct
-  num_ctx: 4096
+  num_ctx: 8192
+  # Tool definitions and the system prompt can exceed 2k even for a short request.
+  tight_num_ctx: 8192
 audio:
   input_device: null       # Use the current Windows default microphone
   output_device: null      # Use the current Windows default speakers/headphones
