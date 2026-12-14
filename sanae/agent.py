@@ -630,6 +630,14 @@ class Agent:
                 found = routines.match(user_text)        # "goodnight", "gaming time": before the study / quiet routes
                 route = ("run_routine", {"name": found.name}) if found else None
             if route is None and visitor is None:
+                from .appcommands import app_open_route
+
+                app_cfg = getattr(self.registry.context, "cfg", {}) or {}
+                aliases = app_cfg.get("apps", {}) if hasattr(app_cfg, "get") else {}
+                route = app_open_route(user_text, aliases, self.name, current_origin())
+                if route is not None and route[0] not in self.registry.tools:
+                    route = None
+            if route is None and visitor is None:
                 route = direct_route(user_text, self.registry.tools, str(last.get("content", "")) if recent else "", studying,
                                      getattr(self.registry.context, "chores", None))
             if route is None and visitor is None and "code_change" in self.registry.tools:
