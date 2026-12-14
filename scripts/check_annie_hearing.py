@@ -1,4 +1,4 @@
-"""Compare microphone input, local transcription and wake detection on the same sample.
+r"""Compare microphone input, local transcription and wake detection on the same sample.
 Audio stays in memory. Run after quitting Annie: .venv\Scripts\python scripts/check_annie_hearing.py
 """
 from pathlib import Path
