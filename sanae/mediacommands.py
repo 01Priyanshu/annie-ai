@@ -17,6 +17,16 @@ def media_route(text: str, assistant_name: str = "Annie", origin: str = "voice")
     text = re.sub(r"^(?:(?:can|could|would) you\s+)?(?:please\s+)?", "", text, flags=re.I)
     text = re.sub(r"^open (?:google )?chrome and (?:then )?", "", text, flags=re.I)
     text = re.sub(r"[, ]+please$", "", text, flags=re.I)
+    if re.fullmatch(r"(?:increase|raise|turn up)(?: (?:the|system|video))? volume|(?:turn )?(?:the )?volume up|louder", text, re.I):
+        return "media_volume", {"action": "up"}
+    if re.fullmatch(r"(?:decrease|lower|reduce|turn down)(?: (?:the|system|video))? volume|(?:turn )?(?:the )?volume down|quieter", text, re.I):
+        return "media_volume", {"action": "down"}
+    level = re.fullmatch(r"(?:set |turn )?(?:the |system |video )?volume (?:to |at )?(\d{1,3})(?: ?(?:percent|%))?", text, re.I)
+    if level:
+        return "media_volume", {"action": "set", "level": max(0, min(100, int(level[1])))}
+    mute = re.fullmatch(r"(mute|unmute)(?: (?:the )?(?:volume|audio|sound|video))?", text, re.I)
+    if mute:
+        return "media_volume", {"action": mute[1].lower()}
     if re.fullmatch(r"(?:pause|stop)(?: (?:the )?(?:video|playback|youtube))?", text, re.I):
         return "youtube_playback", {"action": "pause"}
     if re.fullmatch(r"(?:play|resume)(?: (?:the )?(?:video|playback|youtube|it|that))?(?:[?.!, ]+it'?s not playing)?", text, re.I):
@@ -114,7 +124,13 @@ async def _control_sessions(manager, title: str, action: str, attempts: int = 12
     """Control a matching Chrome session, never a different app's music."""
     requested = set()
     for attempt in range(attempts):
-        for session in manager.get_sessions():
+        sessions = list(manager.get_sessions())
+        if not title and not url:
+            current = manager.get_current_session()
+            chrome = [s for s in sessions if "chrome" in s.source_app_user_model_id.lower()]
+            sessions = ([current] if current is not None and "chrome" in current.source_app_user_model_id.lower()
+                        else chrome if len(chrome) == 1 else [])
+        for session in sessions:
             if "chrome" not in session.source_app_user_model_id.lower():
                 continue
             props = await session.try_get_media_properties_async()
@@ -155,6 +171,13 @@ def chrome_playback(title: str = "", action: str = "play", url: str = "") -> str
 def register(reg):
     ctx = reg.context
 
+    @reg.tool("Change the current Windows output volume or explicitly mute/unmute it, then read back the result.",
+              params={"action": {"type": "string", "enum": ["up", "down", "set", "mute", "unmute"]},
+                      "level": {"type": "integer", "description": "0-100 for set"}}, required=["action"], direct=True)
+    def media_volume(action: str, level: int | None = None):
+        from .soundcontrol import change_volume
+        return change_volume(action, level)
+
     @reg.tool("Find a YouTube video, open it in the selected Chrome profile, request playback and check Windows playback state.",
               params={"query": {"type": "string"}}, direct=True)
     def play_youtube(query: str):
@@ -190,8 +213,8 @@ def register(reg):
     def youtube_playback(action: str = "play"):
         if action not in {"play", "pause"}:
             return "Choose play or pause."
-        target = getattr(ctx, "youtube_target", {})
-        actual = chrome_playback(target.get("title", ""), action, target.get("url", ""))
+        # Pause/resume the current video, including one opened manually after an earlier request.
+        actual = chrome_playback("", action)
         if actual:
             return f"{'Playing' if action == 'play' else 'Paused'} {actual}."
         return "I couldn't confirm the video's playback state. Chrome may still be loading, or YouTube may need a first click on Play."
