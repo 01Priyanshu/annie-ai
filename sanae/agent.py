@@ -498,8 +498,8 @@ class Agent:
         browser_cfg = cfg.get("browser", {}) if hasattr(cfg, "get") else {}
         if (browser_cfg or {}).get("chrome_profile"):
             content += ("\nWebsites open in the user's personal Chrome profile. You can open links and searches, "
-                        "but page clicking, typing, tab inspection and playback verification are unavailable in this mode. "
-                        "Never claim you clicked a result or started playback. Use read_screen for visible content when asked.")
+                        "but arbitrary page clicking, typing and tab inspection are unavailable in this mode. "
+                        "Use play_youtube and youtube_playback for media; report their actual result. Never invent playback success. Use read_screen for visible content when asked.")
         if not getattr(self.llm, "think", False):
             # Qwen3 soft switch; Ollama's think=false alone still leaks reasoning after tool calls
             content += "\n/no_think"
@@ -640,7 +640,11 @@ class Agent:
 
                 app_cfg = getattr(self.registry.context, "cfg", {}) or {}
                 aliases = app_cfg.get("apps", {}) if hasattr(app_cfg, "get") else {}
-                route = app_open_route(user_text, aliases, self.name, current_origin())
+                from .mediacommands import media_route
+
+                route = media_route(user_text, self.name, current_origin())
+                if route is None:
+                    route = app_open_route(user_text, aliases, self.name, current_origin())
                 if route is not None and route[0] not in self.registry.tools:
                     route = None
             if route is None and visitor is None:
