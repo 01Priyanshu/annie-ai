@@ -22,6 +22,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable, Iterable
 
 log = logging.getLogger(__name__)
@@ -189,6 +190,26 @@ def own_pids() -> set[int]:
             pids |= {c.pid for c in parent.children(recursive=True)}
     except psutil.Error:
         pass
+    # The app can start the backend as a detached process. Its WebView2s then
+    # belong to a Python ancestor or peer, outside the backend launcher's tree.
+    # Match our entry points and checkout, rather than ignoring every WebView2:
+    # other apps use the same executable name and must still count as GPU users.
+    modules = {"annie", "annie.app", "annie.avatar", "sanae", "sanae.app", "sanae.avatar"}
+    root = Path(__file__).resolve().parent.parent
+    for proc in psutil.process_iter(["name", "cmdline"]):
+        try:
+            name = (proc.info.get("name") or "").lower()
+            if name not in {"python", "python3", "python.exe", "pythonw.exe"}:
+                continue
+            args = proc.info.get("cmdline") or []
+            if not any(args[i] == "-m" and args[i + 1] in modules for i in range(len(args) - 1)):
+                continue
+            if Path(proc.cwd()).resolve() != root:
+                continue
+            pids.add(proc.pid)
+            pids.update(child.pid for child in proc.children(recursive=True))
+        except psutil.Error:
+            continue
     return pids
 
 
