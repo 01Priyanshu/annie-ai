@@ -1395,7 +1395,10 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
         text = listen_for_command(mic, noise, transcribe, a.vad_sensitivity, a.silence_s, timeout,
                                   a.max_record_s, a.get("early_s", 0.4), a.get("max_silence_s", 1.8),
                                   should_stop=should_stop, is_complete=is_complete,
-                                  backchannel=None if should_stop or a.get("require_owner", False) else nod)   # not while waiting for a yes/no
+                                  backchannel=None if should_stop or a.get("require_owner", False) else nod,
+                                  validate_speaker=voice_allowed if a.get("require_owner", False) else None)   # not while waiting for a yes/no
+        if text and a.get("require_owner", False) and not voice_allowed(heard_audio["last"]):
+            return ""
         if text:
             bus.publish("heard", {"text": text, "source": "voice"})
         return text
