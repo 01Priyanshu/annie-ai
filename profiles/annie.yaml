@@ -41,8 +41,9 @@ audio:
   max_silence_s: 3.0
   max_record_s: 45.0
   no_speech_timeout_s: 8.0
-  conversation_s: 20
-  follow_up: true
+  # Each wake accepts one request, then returns to wake-word detection.
+  conversation_s: 0
+  follow_up: false
   stream_replies: true
   barge_in: true
   chime: true
