@@ -43,3 +43,4 @@ winrt-Windows.Security.Credentials>=3.2 ; sys_platform == "win32"   # vault: Win
 winrt-Windows.Security.Cryptography>=3.2 ; sys_platform == "win32"
 pip-audit>=2.7                                                  # weekly security check (sanae/securityscan.py)
 winrt-Windows.Security.Credentials.UI>=3.2 ; sys_platform == "win32"   # Windows Hello check before the backup code
+pycaw>=20260921; sys_platform == "win32"  # verified volume/mute on the current default output
