@@ -13,6 +13,11 @@ llm:
   num_ctx: 8192
   # Tool definitions and the system prompt can exceed 2k even for a short request.
   tight_num_ctx: 8192
+wake_word:
+  sherpa:
+    # Calibrated on Priyanshu's laptop microphone: 3 speech hits, 0 quiet hits.
+    threshold: 0.02
+    boost: 6.0
 conversation:
   # Older turns remain in memory/summary; send a shorter verbatim window each time.
   recent_turns: 4
