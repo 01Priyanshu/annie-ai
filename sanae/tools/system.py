@@ -141,6 +141,9 @@ def google_url(query: str, section: str = "all") -> str:
 
 def register(reg: ToolRegistry):
     ctx = reg.context
+    from ..mediacommands import register as register_media
+
+    register_media(reg)
 
     @reg.tool("When the last backup of your memories (chats, diary, photos...) was made, and where they are.",
               params={}, direct=True)
