@@ -93,7 +93,10 @@ def test_clear_media_request_never_waits_for_language_model(media_context, monke
         think = False
         def chat(self, *args, **kwargs):
             pytest.fail("A clear play request must execute, not generate a promise")
-    agent = Agent(NoModel(), reg, "fast", "planner", name="Annie")
+    def unnecessary_context(*args):
+        pytest.fail("Direct media commands must not wait for memory retrieval or chat hints")
+    agent = Agent(NoModel(), reg, "fast", "planner", name="Annie",
+                  recall=unnecessary_context, notes=unnecessary_context)
     assert agent.handle("Can you open Chrome and play a full episode?") == "Playing A full episode."
     assert agent.last_tools == ["play_youtube"]
 
@@ -169,3 +172,24 @@ def test_known_url_without_a_title_cannot_verify_another_chrome_video(monkeypatc
     assert asyncio.run(media._control_sessions(manager, "", "play", attempts=1,
         url="https://www.youtube.com/watch?v=abcdefghijk")) is None
     assert session.calls == []
+
+
+@pytest.mark.skipif(__import__("sys").platform != "win32", reason="Windows PowerShell syntax check")
+def test_play_button_script_parses_in_windows_powershell(monkeypatch):
+    import base64
+    import os
+    import subprocess
+    original_run = subprocess.run
+    calls = []
+    monkeypatch.setattr(subprocess, "run", lambda args, **kwargs: calls.append((args, kwargs)))
+    media._click_play("https://www.youtube.com/watch?v=abcdefghijk&autoplay=1")
+    args, kwargs = calls[0]
+    assert kwargs["env"]["ANNIE_VIDEO_ID"] == "abcdefghijk"
+    assert kwargs["timeout"] == 3
+    script = base64.b64decode(args[-1]).decode("utf-16-le")
+    assert "InvokePattern" in script
+    # Parse the real script without executing its desktop actions on the CI runner.
+    parser = "$tokens=$null; $errors=$null; $text=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($env:ANNIE_TEST_SCRIPT)); $null=[System.Management.Automation.Language.Parser]::ParseInput($text,[ref]$tokens,[ref]$errors); if($errors.Count){$errors | ForEach-Object {Write-Output $_.Message}; exit 1}"
+    result = original_run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", parser],
+                          env=dict(os.environ, ANNIE_TEST_SCRIPT=args[-1]), capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stdout + result.stderr
