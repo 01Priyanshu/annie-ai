@@ -1,5 +1,5 @@
 # Priyanshu's Windows profile. setup_annie.ps1 copies this to ignored personal.yaml
-# only when a personal.yaml does not already exist. Recheck audio indices locally.
+# only when a personal.yaml does not already exist. Audio follows system defaults.
 assistant:
   user_name: Priyanshu
 brain:
@@ -12,8 +12,8 @@ llm:
   fast_model: qwen3:4b-instruct
   num_ctx: 4096
 audio:
-  input_device: 2           # Headset (Nirvana Crystl), MME in the supplied device list
-  output_device: 5          # Headphones (Nirvana Crystl), MME in the supplied list
+  input_device: null       # Use the current Windows default microphone
+  output_device: null      # Use the current Windows default speakers/headphones
   silence_s: 1.5
   early_s: 0.6
   max_silence_s: 3.0
