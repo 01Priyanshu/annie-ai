@@ -24,5 +24,7 @@ def open_chrome_profile(config, url="chrome://newtab/"):
         data = Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/User Data"
         if not (data / profile).is_dir():
             raise FileNotFoundError(f"The selected Chrome profile {profile!r} was not found")
+    if str(url).startswith("-"):
+        raise ValueError("A URL is required, not a Chrome command-line option")
     subprocess.Popen([str(executable), f"--profile-directory={profile}", "--new-tab", url])
     return True
