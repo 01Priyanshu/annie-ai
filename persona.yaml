@@ -4,7 +4,7 @@
 name: Annie
 wake_phrase: Hey Annie
 # The wake detector listens for the primary phrase above.
-wake_sounds_like: ["Hey Any", "Hey Anny"]
+wake_sounds_like: ["Hey Any", "Hey Anny", "Annie"]
 # How the voice should say words it gets wrong. Plain respellings ("Sah-nah-eh") or Piper
 # phonemes in [[ ]] (data/voices/name-*.wav has the candidates).
 pronounce:
