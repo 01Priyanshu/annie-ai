@@ -36,7 +36,20 @@ stt:
   # Reserve the 4 GB GPU for the chat model; Whisper keeps its CPU copy.
   gpu:
     enabled: false
+initiative:
+  enabled: false
+screen_time:
+  enabled: false
+league:
+  enabled: false
+game_mode:
+  say_hi: false
+briefing:
+  enabled: false
 audio:
+  require_owner: true
+  startup_greeting: false
+  proactive_speech: false
   input_device: null       # Use the current Windows default microphone
   output_device: null      # Use the current Windows default speakers/headphones
   silence_s: 1.5
