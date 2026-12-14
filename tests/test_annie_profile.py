@@ -41,6 +41,12 @@ def test_original_desktop_and_conversation_features_remain_enabled():
     assert cfg["avatar"]["renderer"] == "vrm"
     assert cfg["audio"]["conversation_s"] == 0
     assert cfg["audio"]["follow_up"] is False
+    assert cfg["audio"]["require_owner"] is True
+    assert cfg["audio"]["startup_greeting"] is False
+    assert cfg["audio"]["proactive_speech"] is False
+    assert cfg["initiative"]["enabled"] is False
+    assert cfg["screen_time"]["enabled"] is False
+    assert cfg["league"]["enabled"] is False
     assert cfg["audio"]["stream_replies"] is True
     assert cfg["audio"]["barge_in"] is True
     assert cfg["audio"]["input_device"] is None
