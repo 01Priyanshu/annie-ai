@@ -1,4 +1,4 @@
-"""Exercise optional search under Windows PowerShell 5.1 with a fake Docker CLI."""
+"""Exercise optional search in Windows PowerShell 5.1 using a native fake Docker CLI."""
 import base64
 import os
 from pathlib import Path
@@ -17,29 +17,30 @@ def test_optional_search_never_blocks_setup(case, tmp_path):
     cli = tmp_path / "bin"
     cli.mkdir()
     trace = tmp_path / "docker-calls.txt"
-    if case != "missing":
-        (cli / "docker.cmd").write_text(r'''@echo off
- echo %*>>"%ANNIE_DOCKER_TRACE%"
- if "%1"=="info" (
-   if "%ANNIE_DOCKER_CASE%"=="daemon-stderr" (
-     echo Cannot connect to Docker engine 1>&2
-     exit /b 1
-   )
-   if "%ANNIE_DOCKER_CASE%"=="daemon-exit" exit /b 1
-   exit /b 0
- )
- if "%1"=="compose" (
-   if "%ANNIE_DOCKER_CASE%"=="compose-stderr" (
-     echo Search container could not start 1>&2
-     exit /b 1
-   )
-   if "%ANNIE_DOCKER_CASE%"=="compose-exit" exit /b 1
-   exit /b 0
- )
- exit /b 99
-''', encoding="ascii")
     script = r'''
 $ErrorActionPreference = "Stop"
+if ($env:ANNIE_DOCKER_CASE -ne "missing") {
+    $source = @'
+using System;
+using System.IO;
+public static class AnnieDockerStub {
+    public static int Main(string[] args) {
+        string mode = Environment.GetEnvironmentVariable("ANNIE_DOCKER_CASE");
+        File.AppendAllText(Environment.GetEnvironmentVariable("ANNIE_DOCKER_TRACE"), string.Join(" ", args) + Environment.NewLine);
+        if (args.Length > 0 && args[0] == "info" && mode.StartsWith("daemon-")) {
+            if (mode == "daemon-stderr") Console.Error.WriteLine("Cannot connect to Docker engine");
+            return 1;
+        }
+        if (args.Length > 0 && args[0] == "compose" && mode.StartsWith("compose-")) {
+            if (mode == "compose-stderr") Console.Error.WriteLine("Search container could not start");
+            return 1;
+        }
+        return 0;
+    }
+}
+'@
+    Add-Type -TypeDefinition $source -Language CSharp -OutputAssembly (Join-Path $env:ANNIE_DOCKER_BIN "docker.exe") -OutputType ConsoleApplication
+}
 $env:Path = if ($env:ANNIE_DOCKER_CASE -eq "missing") { $env:ANNIE_DOCKER_BIN } else { $env:ANNIE_DOCKER_BIN + ";" + $env:Path }
 $tokens = $null
 $parseErrors = $null
