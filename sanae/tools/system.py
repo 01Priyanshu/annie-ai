@@ -85,7 +85,8 @@ def best_match(query: str, names: list[str]) -> str | None:
 
 def _launch(target: str):
     if IS_WINDOWS:
-        subprocess.Popen(f'start "" "{target}"', shell=True)
+        # ShellExecute reports missing handlers/paths instead of a detached shell hiding errors.
+        os.startfile(target)  # type: ignore[attr-defined]
     else:
         subprocess.Popen(["xdg-open", target])
 
