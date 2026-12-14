@@ -69,7 +69,8 @@ def main():
         for label, threshold, boost in [("Current", *current), ("Sensitive", 0.05, 4.0), ("Very sensitive", 0.02, 6.0)]:
             detector = SherpaKeywordDetector(w.phrase, s.get("model_dir", "models/kws/gigaspeech-3.3M"),
                 threshold=threshold, boost=boost, cooldown_s=0,
-                streams=s.get("streams", 4), max_gain=s.get("max_gain", 16.0))
+                streams=s.get("streams", 4), max_gain=s.get("max_gain", 16.0),
+                single_word_threshold=s.get("single_word_threshold"), single_word_boost=s.get("single_word_boost"))
             false_hits = detections(detector, quiet)
             hits = detections(detector, speech)
             print(f"  {label}: threshold={threshold}, boost={boost}; spoken detections={hits}, quiet detections={false_hits}", flush=True)
