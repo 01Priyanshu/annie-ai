@@ -30,11 +30,16 @@ export const CHANNELS = {
   smile: "Fcl_MTH_Fun",
   frown: "Fcl_MTH_Down",
   mouthClose: "Fcl_MTH_Close",
+  vowelAa: "Fcl_MTH_A",
+  vowelIh: "Fcl_MTH_I",
+  vowelOu: "Fcl_MTH_U",
+  vowelEe: "Fcl_MTH_E",
+  vowelOh: "Fcl_MTH_O",
 } as const;
 export type Channel = keyof typeof CHANNELS;
 
 type Target = { infl: number[]; index: number };
-type GltfJson = { meshes?: { primitives: { extras?: { targetNames?: string[] } }[] }[] };
+type GltfJson = { meshes?: { extras?: { targetNames?: string[] }; primitives: { extras?: { targetNames?: string[] } }[] }[] };
 type Parser = { json: GltfJson; associations: Map<object, { meshes?: number }> };
 
 /**
@@ -46,7 +51,8 @@ export function nameMorphs(scene: THREE.Object3D, parser: Parser) {
     const m = o as THREE.Mesh;
     if (!m.morphTargetInfluences) return;
     const idx = parser.associations.get(m)?.meshes;
-    const names = idx === undefined ? undefined : parser.json.meshes?.[idx]?.primitives?.[0]?.extras?.targetNames;
+    const mesh = idx === undefined ? undefined : parser.json.meshes?.[idx];
+    const names = mesh?.extras?.targetNames ?? mesh?.primitives?.[0]?.extras?.targetNames;
     if (!names || names.length !== m.morphTargetInfluences.length) return;
     m.morphTargetDictionary = Object.fromEntries(names.map((n, i) => [n, i]));
   });
