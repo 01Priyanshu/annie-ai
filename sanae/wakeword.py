@@ -113,7 +113,8 @@ class SherpaKeywordDetector(WakeDetector):
     CHUNK_S = 0.64   # decoding chunk of the chunk-16 zipformer (16 frames x 4 subsampling x 10 ms)
 
     def __init__(self, phrase: str, model_dir: str, threshold: float = 0.25, boost: float = 1.0,
-                 cooldown_s: float = 1.0, streams: int = 4, max_gain: float = 8.0):
+                 cooldown_s: float = 1.0, streams: int = 4, max_gain: float = 8.0,
+                 single_word_threshold: float | None = None, single_word_boost: float | None = None):
         super().__init__(cooldown_s)
         import sentencepiece as spm
         import sherpa_onnx
@@ -134,7 +135,12 @@ class SherpaKeywordDetector(WakeDetector):
         sp = spm.SentencePieceProcessor(model_file=str(d / "bpe.model"))
         # "Hey Sanae|Hey Sanai": spellings that sound like it, any of them wakes her
         alternatives = [p.strip() for p in phrase.split("|") if p.strip()]
-        lines = [keyword_line(p, lambda t: sp.encode(t, out_type=str), valid, boost, threshold) for p in alternatives]
+        lines = []
+        for p in alternatives:
+            single = len(normalize_phrase(p).split()) == 1
+            th = single_word_threshold if single and single_word_threshold is not None else threshold
+            score = single_word_boost if single and single_word_boost is not None else boost
+            lines.append(keyword_line(p, lambda t: sp.encode(t, out_type=str), valid, score, th))
 
         # sherpa-onnx reads keywords from a file; keep a generated copy next to the logs
         kw_file = resolve_path("data/wake_keywords.txt")
@@ -311,10 +317,11 @@ def make_detector(w) -> WakeDetector:
     if engine == "sherpa":
         s = w.get("sherpa") or {}
         try:
+            single = {k: s[k] for k in ("single_word_threshold", "single_word_boost") if s.get(k) is not None}
             return SherpaKeywordDetector(w.get("phrase") or "Hey Annie",
                                          s.get("model_dir", "models/kws/gigaspeech-3.3M"),
                                          s.get("threshold", 0.25), s.get("boost", 1.0), cooldown,
-                                         s.get("streams", 4), s.get("max_gain", 8.0))
+                                         s.get("streams", 4), s.get("max_gain", 8.0), **single)
         except Exception as exc:
             log.warning("sherpa wake word unavailable (%s); falling back to openWakeWord '%s'",
                         exc, FALLBACK_MODEL)
