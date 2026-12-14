@@ -91,7 +91,26 @@ foreach ($window in $root.FindAll($scope::Children, [System.Windows.Automation.C
         }
         if (-not $correct) { continue }
         foreach ($control in $window.FindAll($scope::Descendants, $button)) {
-            if ($control.Current.Name -match '^(Play|Play video)( \(k\))?(manager, title: str, action: str, attempts: int = 12, url: str = "") -> str | None:
+            if ($control.Current.Name -match '^(Play|Play video)( \(k\))?$' -and $control.Current.IsEnabled) {
+                try {
+                    $control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                    exit 0
+                } catch {}
+            }
+        }
+    } catch {}
+}
+'''
+    env = dict(os.environ, ANNIE_VIDEO_ID=video)
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    try:
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+                       env=env, capture_output=True, timeout=3, creationflags=0x08000000, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+async def _control_sessions(manager, title: str, action: str, attempts: int = 12, url: str = "") -> str | None:
     """Control a matching Chrome session, never a different app's music."""
     requested = set()
     for attempt in range(attempts):
@@ -173,108 +192,6 @@ def register(reg):
             return "Choose play or pause."
         target = getattr(ctx, "youtube_target", {})
         actual = chrome_playback(target.get("title", ""), action, target.get("url", ""))
-        if actual:
-            return f"{'Playing' if action == 'play' else 'Paused'} {actual}."
-        return "I couldn't confirm the video's playback state. Chrome may still be loading, or YouTube may need a first click on Play."
- -and $control.Current.IsEnabled) {
-                try {
-                    $control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-                    exit 0
-                } catch {}
-            }
-        }
-    } catch {}
-}
-'''
-    env = dict(os.environ, ANNIE_VIDEO_ID=video)
-    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
-    try:
-        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-                       env=env, capture_output=True, timeout=3, creationflags=0x08000000, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-
-
-async def _control_sessions(manager, title: str, action: str, attempts: int = 12) -> str | None:
-    """Control a matching Chrome session, never a different app's music."""
-    requested = set()
-    for _ in range(attempts):
-        for session in manager.get_sessions():
-            if "chrome" not in session.source_app_user_model_id.lower():
-                continue
-            props = await session.try_get_media_properties_async()
-            actual = (props.title or "").strip() if props else ""
-            if not actual or (title and not same_title(actual, title)):
-                continue
-            status = int(session.get_playback_info().playback_status)
-            desired = 4 if action == "play" else 5
-            if status == desired:
-                return actual
-            key = (session.source_app_user_model_id, actual)
-            if key not in requested:
-                requested.add(key)
-                if action == "play":
-                    await session.try_play_async()
-                else:
-                    await session.try_pause_async()
-                # A successful request is not proof: read playback status again next poll.
-        await asyncio.sleep(0.4)
-    return None
-
-
-def chrome_playback(title: str = "", action: str = "play") -> str | None:
-    if sys.platform != "win32":
-        return None
-    try:
-        from winrt.windows.media.control import GlobalSystemMediaTransportControlsSessionManager as Manager
-        async def run():
-            manager = await Manager.request_async()
-            return await _control_sessions(manager, title, action)
-        return asyncio.run(asyncio.wait_for(run(), timeout=8))
-    except Exception:
-        return None
-
-
-def register(reg):
-    ctx = reg.context
-
-    @reg.tool("Find a YouTube video, open it in the selected Chrome profile, request playback and check Windows playback state.",
-              params={"query": {"type": "string"}}, direct=True)
-    def play_youtube(query: str):
-        from .chromeprofile import open_chrome_profile
-        cfg = ctx.cfg.get("browser", {}) or {}
-        if not cfg.get("chrome_profile"):
-            return "Choose your Chrome profile before using personal-browser playback."
-        query = query.strip()
-        # Common speech spellings of this show's name should find full episodes rather than unrelated clips.
-        if re.search(r"(?:tar+a?k|taarak).*mehta", query, re.I):
-            query = "Taarak Mehta Ka Ooltah Chashmah full episode"
-        url, title = video_url(query), ""
-        if not url:
-            web = getattr(ctx, "web", None)
-            if web is None:
-                return "YouTube search is unavailable right now."
-            results = web.search(query + " site:youtube.com/watch", n=6)
-            found = next(((r, video_url(r.url)) for r in results if video_url(r.url)), None)
-            if not found:
-                return "I couldn't find a direct video link. Please give me a more specific video title."
-            result, url = found
-            title = re.sub(r"\s*[-|]\s*YouTube\s*$", "", result.title, flags=re.I).strip()
-        if not open_chrome_profile(cfg, url):
-            return "I couldn't open the selected Chrome profile."
-        ctx.youtube_target = {"url": url, "title": title}
-        actual = chrome_playback(title) if title else None
-        if actual:
-            return f"Playing {actual}."
-        return "Opened the video in your Chrome profile, but I couldn't confirm playback. Say 'Annie, resume the video' to retry."
-
-    @reg.tool("Play/resume or pause the requested Chrome video and verify its playback state.",
-              params={"action": {"type": "string", "enum": ["play", "pause"]}}, direct=True)
-    def youtube_playback(action: str = "play"):
-        if action not in {"play", "pause"}:
-            return "Choose play or pause."
-        target = getattr(ctx, "youtube_target", {})
-        actual = chrome_playback(target.get("title", ""), action)
         if actual:
             return f"{'Playing' if action == 'play' else 'Paused'} {actual}."
         return "I couldn't confirm the video's playback state. Chrome may still be loading, or YouTube may need a first click on Play."
