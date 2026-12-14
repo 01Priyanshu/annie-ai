@@ -23,6 +23,9 @@ wake_word:
     # Calibrated on Priyanshu's laptop microphone: 3 speech hits, 0 quiet hits.
     threshold: 0.02
     boost: 6.0
+    # A lone name is more selective than the two-word wake phrase.
+    single_word_threshold: 0.12
+    single_word_boost: 2.0
 conversation:
   # Older turns remain in memory/summary; send a shorter verbatim window each time.
   recent_turns: 4
