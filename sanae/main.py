@@ -227,6 +227,7 @@ def build(cfg, confirm, on_event, bus=None, approvals=None):
                        vram_free=nvidia_free_mb if cfg.llm.get("tight_free_mb") else None,
                        tight_free_mb=int(cfg.llm.get("tight_free_mb") or 0),
                        tight_num_ctx=int(cfg.llm.get("tight_num_ctx", 2048)),
+                       reload_slow=bool(cfg.llm.get("slow_prompt_reload", True)),
                        tight_free={m: int(n) for m, n in need.items() if m and n})
     local_llm = llm
     from .claudemind import make_mind
