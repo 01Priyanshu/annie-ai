@@ -57,7 +57,7 @@ def media_context(monkeypatch):
 def test_play_opens_watch_page_and_only_reports_verified_state(media_context, monkeypatch):
     ctx, reg, queries, launches, _ = media_context
     checked = []
-    def verify(title, action="play"):
+    def verify(title, action="play", url=""):
         checked.append((title, action))
         return "A full episode"
     monkeypatch.setattr(media, "chrome_playback", verify)
@@ -139,3 +139,33 @@ def test_other_apps_and_different_videos_are_never_controlled(monkeypatch):
     manager = NS(get_sessions=lambda: [other_app, other_video])
     assert asyncio.run(media._control_sessions(manager, "A full episode", "play", attempts=1)) is None
     assert other_app.calls == other_video.calls == []
+
+
+def test_autoplay_fallback_targets_the_requested_video(monkeypatch):
+    clicked = []
+    async def no_wait(_):
+        pass
+    monkeypatch.setattr(media.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(media, "_click_play", clicked.append)
+    url = "https://www.youtube.com/watch?v=abcdefghijk&autoplay=1"
+    manager = NS(get_sessions=lambda: [])
+    assert asyncio.run(media._control_sessions(manager, "A full episode", "play", attempts=4, url=url)) is None
+    assert clicked == [url]
+
+
+def test_invalid_video_cannot_launch_a_windows_button_action(monkeypatch):
+    import subprocess
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("Invalid video URL must not launch PowerShell"))
+    media._click_play("https://youtube.com.evil.example/watch?v=abcdefghijk")
+
+
+def test_known_url_without_a_title_cannot_verify_another_chrome_video(monkeypatch):
+    session = Session()
+    session.status = 4
+    async def no_wait(_):
+        pass
+    monkeypatch.setattr(media.asyncio, "sleep", no_wait)
+    manager = NS(get_sessions=lambda: [session])
+    assert asyncio.run(media._control_sessions(manager, "", "play", attempts=1,
+        url="https://www.youtube.com/watch?v=abcdefghijk")) is None
+    assert session.calls == []
