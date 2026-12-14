@@ -19,7 +19,7 @@ def element_list(elements: list[Element], limit: int = 10) -> str:
 def register(reg: ToolRegistry):
     ctx = reg.context
     cfg = ctx.cfg.get("browser", {}) if ctx is not None else {}
-    if not cfg.get("enabled", True):
+    if cfg.get("chrome_profile") or not cfg.get("enabled", True):
         return
     session = BrowserSession(cfg.get("profile_dir", "data/browser-profile"), cfg.get("channel", "chrome"),
                              cfg.get("headless", False))
