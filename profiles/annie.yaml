@@ -13,6 +13,10 @@ llm:
   num_ctx: 8192
   # Tool definitions and the system prompt can exceed 2k even for a short request.
   tight_num_ctx: 8192
+stt:
+  # Reserve the 4 GB GPU for the chat model; Whisper keeps its CPU copy.
+  gpu:
+    enabled: false
 audio:
   input_device: null       # Use the current Windows default microphone
   output_device: null      # Use the current Windows default speakers/headphones
@@ -33,9 +37,9 @@ avatar:
   hair: long
   screen: "off"
 tts:
-  # Preserve the upstream expressive voice engine and its female Piper fallback.
-  # Qwen requires scripts/setup_voice.ps1 and the acted voice files; see ANNIE.md.
-  engine: qwen
+  # Local female Piper leaves the 4 GB GPU available for chat.
+  # Optional expressive Qwen needs separate setup and voice assets; see ANNIE.md.
+  engine: piper
   piper_voice: models/piper/en_US-hfc_female-medium.onnx
   qwen:
     voice_dir: models/voice/annie
