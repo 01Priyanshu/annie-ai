@@ -61,7 +61,7 @@ def is_question(reply: str) -> bool:
 def converse(first_text: str, respond, listen_again, follow_up: bool = True,
              on_heard=lambda t: None, on_idle=lambda: None,
              interrupted=lambda: None, listen_new=None, keep_listening=None, accept=lambda: True,
-             accept_first: bool = False) -> int:
+             accept_first: bool = False, bare_stop_is_command: bool = False) -> int:
     """Run one exchange, then keep going while Sanae's reply is a question.
 
     respond(text) -> reply (after speaking it); listen_again() -> transcript or ''.
@@ -77,7 +77,8 @@ def converse(first_text: str, respond, listen_again, follow_up: bool = True,
         if not text:
             on_idle()
             return handled
-        if " ".join(re.sub(r"[,.!?]+", " ", text.lower()).split()) in CANCEL_PHRASES:
+        normal = " ".join(re.sub(r"[,.!?]+", " ", text.lower()).split())
+        if normal in CANCEL_PHRASES and not (bare_stop_is_command and normal == "stop"):
             respond(None)
             return handled
         on_heard(text)
@@ -1322,6 +1323,17 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
     heard_audio = {"last": None}              # the last recording, for voice ID
     voice_check = {"owner": None}             # did the current request sound like the user? (None = unknown)
     voice_id = make_voice_id(cfg)
+    from .voicegate import command_voice_allowed
+
+    voice_gate_cache = {"audio": None, "allowed": False}
+    def voice_allowed(audio):
+        if audio is None or audio is not voice_gate_cache["audio"]:
+            voice_gate_cache["audio"] = audio
+            voice_gate_cache["allowed"] = command_voice_allowed(voice_id, audio, bool(a.get("require_owner", False)))
+        return voice_gate_cache["allowed"]
+
+    if a.get("require_owner", False) and voice_id is None:
+        log.warning("Voice commands are locked until voice enrolment is available. Run annie.bat --enroll-voice.")
     if a.get("barge_in", True) and speaker.piper is not None:
         try:
             from .wakeword import InterruptSpotter
@@ -1369,6 +1381,8 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
 
         def transcribe(audio):                 # keep the recording: voice ID checks who said it
             heard_audio["last"] = audio
+            if a.get("require_owner", False) and not voice_allowed(audio):
+                return ""   # Background/uncertain voices never reach Whisper, chat, or a tool.
             if tone is not None:
                 tone.start(audio)              # how it sounded, scored next to Whisper
             bus.publish("stt", {"busy": True})  # the avatar slows down so Whisper gets the CPU
@@ -1381,7 +1395,7 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
         text = listen_for_command(mic, noise, transcribe, a.vad_sensitivity, a.silence_s, timeout,
                                   a.max_record_s, a.get("early_s", 0.4), a.get("max_silence_s", 1.8),
                                   should_stop=should_stop, is_complete=is_complete,
-                                  backchannel=None if should_stop else nod)   # not while waiting for a yes/no
+                                  backchannel=None if should_stop or a.get("require_owner", False) else nod)   # not while waiting for a yes/no
         if text:
             bus.publish("heard", {"text": text, "source": "voice"})
         return text
@@ -1574,17 +1588,11 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
             bus.publish("listen", {"mode": "wake"})
 
     def your_voice() -> bool:
-        """Without the wake word, only the user's own voice counts (voice ID): a video, a call or
-        someone else in the room would otherwise keep the conversation going on its own."""
-        last = heard_audio["last"]
-        if voice_id is None or last is None:
-            return True
-        owner = voice_id.in_conversation(last)
-        if owner is False:
-            log.info("conversation mode: not your voice, back to the wake word")
-            print("🙉 That wasn't your voice; say the wake word if it was for me.")
+        """A video or uncertain voice cannot turn into a spoken reply or action."""
+        allowed = voice_allowed(heard_audio["last"])
+        if not allowed:
             bus.publish("listen", {"mode": "wake"})
-        return owner is not False
+        return allowed
 
     def answer_from_you() -> str:
         """After she spoke first (or the briefing): a reply without the wake word, only in your voice."""
@@ -1819,7 +1827,8 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
                                    on_heard=lambda t: print(f"🗣  you: {t}"), on_idle=idle,
                                    interrupted=lambda: cut["kind"], listen_new=lambda: listen(a.no_speech_timeout_s),
                                    keep_listening=keep_listening if conversation_s > 0 else None, accept=your_voice,
-                                   accept_first=bool(a.get("require_owner", False)))
+                                   accept_first=bool(a.get("require_owner", False)),
+                                   bare_stop_is_command="youtube_playback" in agent.registry.tools)
                 if briefing is not None and handled and briefing_after():
                     brief(briefing, after_request=True)        # answered their request; now the rundown
             wake.reset()
