@@ -2,7 +2,7 @@
 
 Annie is Priyanshu's local desktop voice companion: a cute female anime character with chestnut hair, a soft blue-and-cream outfit, and ice-blue cat-ear headphones.
 
-Say **“Hey Annie”**, wait for the listening chime, and speak naturally. Annie can talk back, remember things you ask her to save, help with laptop tasks, and stay around for follow-up questions. Her native desktop avatar has facial expressions, lip sync, gestures, and an always-on-top transparent window.
+Say **“Annie”** or **“Hey Annie”**, wait for the listening chime, and speak naturally. Annie answers one request, then returns to wake detection. Automatic follow-up recording and unsolicited chatter are off in the personal profile. Her native desktop avatar has facial expressions, lip sync, gestures, and an always-on-top transparent window.
 
 ## Start on Windows
 
@@ -27,7 +27,7 @@ After the first setup, open the **Annie** shortcut or run `start_annie.bat`. Her
 
 ## Your settings
 
-Setup creates ignored `personal.yaml` from [profiles/annie.yaml](profiles/annie.yaml). It starts with local AI, microphone **2**, output **5** from Priyanshu's Nirvana Crystl device list, a 20-second conversation window, spoken replies, interruption support, and confirmation for risky actions. Device indices can change; check them on your laptop.
+Setup creates ignored `personal.yaml` from [profiles/annie.yaml](profiles/annie.yaml). It starts with local AI, the current Windows default microphone and output, spoken replies, interruption support, voice-owner checks, and confirmation for risky actions. Change Windows' default audio device when switching headphones. Website links use normal Chrome with Profile 3; configure browser.chrome_profile and browser.chrome_executable for another machine.
 
 Annie's female character is built locally as `dashboard/public/avatar/annie.vrm`. To rebuild after a design update:
 
@@ -37,6 +37,23 @@ cd dashboard
 npm run build
 cd ..
 ```
+
+## Update playback and mouth animation
+
+Quit Annie from her tray and close her app/previous avatar window. Keep Ollama running. From the project folder (for example D:\hey-annie-full):
+
+~~~powershell
+git pull --ff-only
+npm.cmd --prefix .\dashboard ci
+npm.cmd --prefix .\dashboard run build
+.\start_annie.bat
+~~~
+
+Say "Annie", wait for the chime, then "Open Chrome and play Taarak Mehta Ka Ooltah Chashmah on YouTube". "Resume the video" and "Pause the video" control Chrome playback. Clear app/media commands bypass language-model planning and conversational context retrieval. Video lookup still needs internet access.
+
+Playback opens a direct watch link in your selected Chrome profile. Windows media controls check the matching video's playback state. If autoplay needs a click, Windows UI Automation attempts the Play button only in a Chrome window showing that exact video URL. Annie reports unconfirmed playback honestly; login prompts, unavailable videos, ads, localized controls or disabled Windows media integration can still need user interaction. Other apps and unrelated video titles are not playback targets.
+
+The avatar follows the speech envelope and vowel shapes. VRoid mesh-level and primitive-level morph names are supported, and vowel weights are applied after expression updates. A speaking-stage fallback keeps her mouth moving if a speech-start event is missed. Rebuilding the dashboard is required after animation code changes; rebuilding the character model is unnecessary for this update.
 
 ## More features
 
