@@ -168,6 +168,12 @@ def register(reg: ToolRegistry):
     )
     def open_app(name: str):
         spoken = _clean_app_name(name)
+        browser_config = ctx.cfg.get("browser", {}) or {}
+        if spoken in {"chrome", "google chrome"} and browser_config.get("chrome_profile"):
+            from ..chromeprofile import open_chrome_profile
+
+            open_chrome_profile(browser_config)
+            return "Opened Chrome in your selected profile."
         aliases = {k.lower(): v for k, v in (ctx.cfg.get("apps") or {}).items()}
         if spoken in aliases:
             _launch(aliases[spoken])
@@ -236,6 +242,12 @@ def register(reg: ToolRegistry):
             bus = getattr(ctx, "bus", None)
             if on_phone and bus is not None:
                 bus.publish("phone_open", {"url": url, "title": target})
+                return
+            browser_config = ctx.cfg.get("browser", {}) or {}
+            if browser_config.get("chrome_profile"):
+                from ..chromeprofile import open_chrome_profile
+
+                open_chrome_profile(browser_config, url)
                 return
             # Sanae's own Chrome window when available, so later clicks/typing work on the page
             browser = getattr(ctx, "browser", None)
