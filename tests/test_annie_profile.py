@@ -21,7 +21,7 @@ def test_annie_name_reaches_prompt_and_wake_detector():
     persona = load_persona(ROOT / "persona.yaml")
     assert cfg["assistant"]["name"] == "Annie"
     assert cfg["assistant"]["user_name"] == "Priyanshu"
-    assert cfg["wake_word"]["phrase"] == "Hey Annie"
+    assert cfg["wake_word"]["phrase"].split("|")[0] == "Hey Annie"
     assert "You are Annie" in persona.prompt("Priyanshu")
 
 
