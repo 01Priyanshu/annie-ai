@@ -13,6 +13,12 @@ llm:
   num_ctx: 8192
   # Tool definitions and the system prompt can exceed 2k even for a short request.
   tight_num_ctx: 8192
+conversation:
+  # Older turns remain in memory/summary; send a shorter verbatim window each time.
+  recent_turns: 4
+  recent_chars: 1600
+  # Speak short tool results directly, without a second model pass to rephrase them.
+  in_character: false
 stt:
   # Reserve the 4 GB GPU for the chat model; Whisper keeps its CPU copy.
   gpu:
