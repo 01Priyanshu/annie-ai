@@ -494,6 +494,12 @@ class Agent:
             content = self.persona.prompt(self.user_name) + "\n" + PERSONA_RULES.format(user=self.user_name)
         else:
             content = SYSTEM_PROMPT.format(name=self.name, user=self.user_name)
+        cfg = getattr(self.registry.context, "cfg", {}) or {}
+        browser_cfg = cfg.get("browser", {}) if hasattr(cfg, "get") else {}
+        if (browser_cfg or {}).get("chrome_profile"):
+            content += ("\nWebsites open in the user's personal Chrome profile. You can open links and searches, "
+                        "but page clicking, typing, tab inspection and playback verification are unavailable in this mode. "
+                        "Never claim you clicked a result or started playback. Use read_screen for visible content when asked.")
         if not getattr(self.llm, "think", False):
             # Qwen3 soft switch; Ollama's think=false alone still leaks reasoning after tool calls
             content += "\n/no_think"
