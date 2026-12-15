@@ -1,5 +1,7 @@
 # Hey Annie
 
+Maintained by **Priyanshu Patra** ([01Priyanshu](https://github.com/01Priyanshu)).
+
 Annie is Priyanshu's local desktop voice companion: a cute female anime character with chestnut hair, a soft blue-and-cream outfit, and ice-blue cat-ear headphones.
 
 Say **“Annie”** or **“Hey Annie”**, wait for the listening chime, and speak naturally. Annie answers one request, then returns to wake detection. Automatic follow-up recording and unsolicited chatter are off in the personal profile. Her native desktop avatar has facial expressions, lip sync, gestures, and an always-on-top transparent window.
