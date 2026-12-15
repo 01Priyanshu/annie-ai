@@ -1,0 +1,51 @@
+name: Annie branding preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-ci.txt
+      - name: Verify migration guards
+        run: python -m pytest -q tests/test_branding_migration.py
+      - name: Apply names in isolated checkout
+        run: python scripts/prepare_annie_branding.py --apply --report "$env:RUNNER_TEMP/annie-branding-report.json"
+      - name: Prepare reviewable patch
+        run: python -c "import os, pathlib, subprocess; subprocess.run(['git', 'add', '--all'], check=True); pathlib.Path(os.environ['RUNNER_TEMP'], 'annie-branding.patch').write_bytes(subprocess.check_output(['git', 'diff', '--cached', '--binary']))"
+      - name: Run renamed Python suite
+        run: python -m pytest -q
+      - name: Install dashboard dependencies
+        run: npm ci
+        working-directory: dashboard
+      - name: Test avatar mouth morphs
+        run: node --test tests/avatar-face.test.mjs
+        working-directory: dashboard
+      - name: Build Annie dashboard
+        run: npm run build
+        working-directory: dashboard
+      - name: Save private review artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: annie-branding-preview
+          path: |
+            ${{ runner.temp }}/annie-branding.patch
+            ${{ runner.temp }}/annie-branding-report.json
+          retention-days: 7
