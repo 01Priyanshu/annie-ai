@@ -144,3 +144,9 @@ def test_split_database_paths_and_old_backup_names_remain_usable():
 def test_unrelated_negative_assertion_does_not_freeze_brand_name():
     source = 'assert {"Sanae"} <= set(names) and "notes" not in names\n'
     assert '"Annie"' in migration.rewrite_text("tests/test_projects.py", source)
+
+def test_existing_public_launchers_do_not_collide_or_recurse():
+    assert migration.operational_name("sanae.bat") == "annie_core.bat"
+    assert migration.operational_name("start_sanae.bat") == "start_annie_core.bat"
+    assert migration.runtime_text("call sanae.bat") == "call annie_core.bat"
+    assert migration.operational_name("annie.bat") == "annie.bat"
