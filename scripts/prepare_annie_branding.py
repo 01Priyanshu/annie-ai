@@ -35,6 +35,7 @@ def runtime_text(text: str) -> str:
     text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
     text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
     text = text.replace("\\sanae\\", "/__ANNIE_ENGINE__/")
+    text = re.sub(r"(?<![\w/])sanae/(?=[\w.*-])", "__ANNIE_ENGINE__/", text)
     text = re.sub(r"(?<!\w)sanae/(?=[\w/.-]+\.py\b)", "__ANNIE_ENGINE__/", text)
     return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
