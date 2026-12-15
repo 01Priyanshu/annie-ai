@@ -152,6 +152,8 @@ def test_existing_public_launchers_do_not_collide_or_recurse():
     assert migration.operational_name("annie.bat") == "annie.bat"
 
 def test_python_paths_and_development_branches_use_distinct_names():
+    assert migration.runtime_text('"sanae/app/starting.html"') == '"annie_core/app/starting.html"'
+    assert migration.runtime_text('"com/sanae/Main.kt"') == '"com/annie/Main.kt"'
     assert migration.runtime_text('"C:/My Projects/sanae/sandbox.py"') == '"C:/My Projects/annie_core/sandbox.py"'
     assert migration.runtime_text('branch.startswith("sanae/")') == 'branch.startswith("annie/")'
 
