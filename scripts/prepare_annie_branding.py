@@ -17,7 +17,7 @@ PROTECTED = {
     "LICENSE", "scripts/prepare_annie_branding.py", "tests/test_branding_migration.py",
     ".github/workflows/annie-branding-preview.yml",
 }
-LEGACY_PATHS = ("sanae.db", "models/voice/sanae", "sanae-")
+LEGACY_PATHS = ("sanae.db", "models/voice/sanae")
 AUTHOR_NOTICE = re.compile(r"copyright|authored by|written by|created by|original author|upstream author", re.I)
 
 
@@ -30,10 +30,10 @@ def operational_name(text: str) -> str:
 def runtime_text(text: str) -> str:
     # Spoken names, regexes, HTTP headers and filenames use Annie; Python imports
     # and source paths use annie_core. They must not be conflated.
-    text = re.sub(r"(?<![\w.])sanae\.", "__ANNIE_ENGINE__.", text)
+    text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
     text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
     text = text.replace("\\sanae\\", "/__ANNIE_ENGINE__/")
-    text = text.replace("sanae/", "__ANNIE_ENGINE__/")
+    text = re.sub(r"(?<![\w/])sanae/", "__ANNIE_ENGINE__/", text)
     return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
 
@@ -66,6 +66,7 @@ def rewrite_text(path: str, text: str) -> str:
         # Do not change encrypted vault bytes, Windows credential targets or the existing DB location.
         line = re.sub(r"\b[bB]([\"']).*?\1", protect, line)
         line = re.sub(r"([\"'])Sanae/.*?\1", protect, line)
+        line = re.sub(r"sanae-(?=\d{4}-|\{|\*)", protect, line)
         for old_path in LEGACY_PATHS:
             if old_path in line:
                 saved.append(old_path)
