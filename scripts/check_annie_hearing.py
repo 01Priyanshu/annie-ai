@@ -3,6 +3,7 @@ Audio stays in memory. Run after quitting Annie: .venv\Scripts\python scripts/ch
 """
 from pathlib import Path
 import sys
+import socket
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ import sounddevice as sd
 from sanae.audio import FRAME, Microphone
 from sanae.config import load_config
 from sanae.stt import SpeechToText
-from sanae.wakeword import SherpaKeywordDetector
+from sanae.wakeword import SherpaKeywordDetector, hearing_test_settings
 
 
 def capture(mic, seconds, instruction):
@@ -42,6 +43,15 @@ def detections(detector, frames):
 
 def main():
     cfg = load_config()
+    dashboard = cfg.get("dashboard", {}) or {}
+    try:
+        connection = socket.create_connection((dashboard.get("host", "127.0.0.1"), int(dashboard.get("port", 8765))), timeout=0.3)
+    except OSError:
+        pass
+    else:
+        connection.close()
+        print("Annie's dashboard port is still open. Quit Annie from her tray, close her windows, then run this test again.", flush=True)
+        return 1
     mic_info = sd.query_devices(cfg.audio.input_device, "input")
     print("Microphone:", mic_info["name"], flush=True)
     print("Wake phrases:", cfg.wake_word.phrase.replace("|", " / "), flush=True)
@@ -59,26 +69,40 @@ def main():
     audio = np.concatenate(speech).astype(np.float32) / 32768.0
     level = 20 * np.log10(max(float(np.sqrt(np.mean(audio * audio))), 1e-9))
     print(f"Captured {len(audio) / 16000:.1f} seconds; average level {level:.0f} dBFS.", flush=True)
+    peak = float(np.max(np.abs(audio)))
+    clipped = float(np.mean(np.abs(audio) >= 32760 / 32768)) * 100
+    print(f"Peak level {20 * np.log10(max(peak, 1e-9)):.0f} dBFS; clipped samples {clipped:.2f}%.", flush=True)
     w = cfg.wake_word
     s = w.get("sherpa", {}) or {}
-    current = (float(s.get("threshold", 0.12)), float(s.get("boost", 2.0)))
     keywords = ROOT / "data" / "wake_keywords.txt"
     original = keywords.read_bytes() if keywords.exists() else None
     print("Testing keyword settings on the same recorded audio...", flush=True)
     try:
-        for label, threshold, boost in [("Current", *current), ("Sensitive", 0.05, 4.0), ("Very sensitive", 0.02, 6.0)]:
+        for label, setting in hearing_test_settings(s):
             detector = SherpaKeywordDetector(w.phrase, s.get("model_dir", "models/kws/gigaspeech-3.3M"),
-                threshold=threshold, boost=boost, cooldown_s=0,
-                streams=s.get("streams", 4), max_gain=s.get("max_gain", 16.0),
-                single_word_threshold=s.get("single_word_threshold"), single_word_boost=s.get("single_word_boost"))
+                cooldown_s=0, streams=s.get("streams", 4), max_gain=s.get("max_gain", 16.0), **setting)
             false_hits = detections(detector, quiet)
             hits = detections(detector, speech)
-            print(f"  {label}: threshold={threshold}, boost={boost}; spoken detections={hits}, quiet detections={false_hits}", flush=True)
+            print(f"  {label}: phrase threshold={setting['threshold']}, boost={setting['boost']}; "
+                  f"name threshold={setting['single_word_threshold']}, name boost={setting['single_word_boost']}; "
+                  f"paths={setting['max_active_paths']}; spoken detections={hits}, quiet detections={false_hits}", flush=True)
     finally:
         if original is None:
             keywords.unlink(missing_ok=True)
         else:
             keywords.write_bytes(original)
+    try:
+        from sanae.voiceid import VoiceID
+        v = cfg.get("voice_id", {}) or {}
+        vid = VoiceID(v.get("model", "models/voiceid/eres2net_en_voxceleb.onnx"),
+                      v.get("profile", "data/voice_profile.npy"), v.get("threshold", 0.42))
+        score = vid.score(audio)
+        if score is None:
+            print("Voice ID: no usable enrolled-owner comparison. Run annie.bat --enroll-voice if needed.", flush=True)
+        else:
+            print(f"Voice ID on this sample: {score:.2f}; owner threshold={vid.threshold:.2f}.", flush=True)
+    except Exception as exc:
+        print(f"Voice ID comparison unavailable: {exc}", flush=True)
     print("Transcribing the sample with local Whisper...", flush=True)
     stt = SpeechToText(cfg.stt.model, "cpu", "int8", cpu_threads=cfg.stt.get("cpu_threads", 0))
     print("Whisper heard:", repr(stt.transcribe(audio)), flush=True)
