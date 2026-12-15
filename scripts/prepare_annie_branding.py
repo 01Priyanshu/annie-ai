@@ -47,6 +47,7 @@ def rewrite_text(path: str, text: str) -> str:
             return "__ANNIE_PRESERVE_" + str(len(saved) - 1) + "__"
         # Do not change encrypted vault bytes, Windows credential targets or the existing DB location.
         line = re.sub(r"\b[bB]([\"']).*?\1", protect, line)
+        line = re.sub(r"([\"'])Sanae/.*?\1", protect, line)
         if path.endswith("credstore.py") and re.match(r"\s*PREFIX\s*=", line):
             result.append(line)
             continue
