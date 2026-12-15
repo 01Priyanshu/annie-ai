@@ -114,8 +114,11 @@ class SherpaKeywordDetector(WakeDetector):
 
     def __init__(self, phrase: str, model_dir: str, threshold: float = 0.25, boost: float = 1.0,
                  cooldown_s: float = 1.0, streams: int = 4, max_gain: float = 8.0,
-                 single_word_threshold: float | None = None, single_word_boost: float | None = None):
+                 single_word_threshold: float | None = None, single_word_boost: float | None = None,
+                 max_active_paths: int = 4):
         super().__init__(cooldown_s)
+        if not 1 <= int(max_active_paths) <= 64:
+            raise ValueError("max_active_paths must be between 1 and 64")
         import sentencepiece as spm
         import sherpa_onnx
 
@@ -150,6 +153,7 @@ class SherpaKeywordDetector(WakeDetector):
         self.spotter = sherpa_onnx.KeywordSpotter(
             tokens=str(tokens), encoder=pick("encoder"), decoder=pick("decoder"), joiner=pick("joiner"),
             keywords_file=str(kw_file), num_threads=1, keywords_threshold=threshold, keywords_score=boost,
+            max_active_paths=int(max_active_paths),
         )
         self.phrase = alternatives[0]
         self.threshold = threshold
@@ -307,6 +311,29 @@ class WakeWordDetector(WakeDetector):
         return f"openwakeword {self.wake_model.source} ({kind}), threshold {self.threshold}"
 
 
+
+def hearing_test_settings(s) -> list[tuple[str, dict]]:
+    """Compare the actual per-phrase settings, not duplicate global thresholds.
+
+    A single-name wake has its own threshold/boost. Keep ordinary diagnostic
+    variants separate from the active configuration; this function never writes it.
+    """
+    base = {
+        "threshold": float(s.get("threshold", 0.12)),
+        "boost": float(s.get("boost", 2.0)),
+        "single_word_threshold": s.get("single_word_threshold"),
+        "single_word_boost": s.get("single_word_boost"),
+        "max_active_paths": int(s.get("max_active_paths", 4)),
+    }
+    return [
+        ("Current", dict(base)),
+        ("Name sensitive", {**base, "single_word_threshold": 0.05, "single_word_boost": 4.0}),
+        ("Name very sensitive", {**base, "single_word_threshold": 0.02, "single_word_boost": 6.0}),
+        ("Wider search", {**base, "max_active_paths": 16}),
+        ("Wider search + name", {**base, "max_active_paths": 16,
+                                 "single_word_threshold": 0.05, "single_word_boost": 4.0}),
+    ]
+
 # ---------------- factory ----------------
 
 def make_detector(w) -> WakeDetector:
@@ -317,7 +344,7 @@ def make_detector(w) -> WakeDetector:
     if engine == "sherpa":
         s = w.get("sherpa") or {}
         try:
-            single = {k: s[k] for k in ("single_word_threshold", "single_word_boost") if s.get(k) is not None}
+            single = {k: s[k] for k in ("single_word_threshold", "single_word_boost", "max_active_paths") if s.get(k) is not None}
             return SherpaKeywordDetector(w.get("phrase") or "Hey Annie",
                                          s.get("model_dir", "models/kws/gigaspeech-3.3M"),
                                          s.get("threshold", 0.25), s.get("boost", 1.0), cooldown,
