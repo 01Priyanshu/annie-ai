@@ -17,12 +17,24 @@ PROTECTED = {
     "LICENSE", "scripts/prepare_annie_branding.py", "tests/test_branding_migration.py",
     ".github/workflows/annie-branding-preview.yml",
 }
-LEGACY_PATHS = ("data/sanae.db", "models/voice/sanae")
+LEGACY_PATHS = ("sanae.db", "models/voice/sanae", "sanae-")
 AUTHOR_NOTICE = re.compile(r"copyright|authored by|written by|created by|original author|upstream author", re.I)
 
 
 def operational_name(text: str) -> str:
-    return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie_core")
+    # Only the Python engine directory gets the internal package suffix.
+    text = re.sub(r"^sanae(?=/|$)", "__ANNIE_ENGINE__", text)
+    return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
+
+
+def runtime_text(text: str) -> str:
+    # Spoken names, regexes, HTTP headers and filenames use Annie; Python imports
+    # and source paths use annie_core. They must not be conflated.
+    text = re.sub(r"(?<![\w.])sanae\.", "__ANNIE_ENGINE__.", text)
+    text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
+    text = text.replace("\\sanae\\", "/__ANNIE_ENGINE__/")
+    text = text.replace("sanae/", "__ANNIE_ENGINE__/")
+    return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
 
 def rewrite_text(path: str, text: str) -> str:
@@ -38,7 +50,7 @@ def rewrite_text(path: str, text: str) -> str:
             for line in lines)
     result = []
     for line in text.splitlines(keepends=True):
-        if AUTHOR_NOTICE.search(line) or ("assert" in line and "not in" in line and re.search("sanae", line, re.I)):
+        if AUTHOR_NOTICE.search(line) or re.search(r"assert\s+([\"'])Sanae\1\s+not in", line):
             result.append(line)
             continue
         if path.endswith("credstore.py") and re.match(r"\s*PREFIX\s*=", line):
@@ -58,7 +70,7 @@ def rewrite_text(path: str, text: str) -> str:
             if old_path in line:
                 saved.append(old_path)
                 line = line.replace(old_path, "__ANNIE_PRESERVE_" + str(len(saved) - 1) + "__")
-        line = operational_name(line)
+        line = runtime_text(line)
         for index, value in enumerate(saved):
             line = line.replace("__ANNIE_PRESERVE_" + str(index) + "__", value)
         if path in {"config.yaml", "persona.yaml", "personal.example.yaml"}:
@@ -66,6 +78,11 @@ def rewrite_text(path: str, text: str) -> str:
             line = re.sub(r"\bManas\b", "Priyanshu", line)
         result.append(line)
     rewritten = "".join(result)
+    if path == "tests/test_sanae.py":
+        # Renaming the package changes lexical order, not clash detection.
+        rewritten = re.sub(
+            r'== (\["config.yaml", "data2/x.txt", "annie_core/new.py",\s*"annie_core/server.py", "tests/new_test.py"\])',
+            r'== sorted(\1)', rewritten)
     if path == "README.md" and "Maintained by **Priyanshu Patra**" not in rewritten:
         first, separator, rest = rewritten.partition("\n")
         rewritten = first + "\n\nMaintained by **Priyanshu Patra** ([01Priyanshu](https://github.com/01Priyanshu)).\n" + rest
