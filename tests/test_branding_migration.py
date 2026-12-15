@@ -150,3 +150,15 @@ def test_existing_public_launchers_do_not_collide_or_recurse():
     assert migration.operational_name("start_sanae.bat") == "start_annie_core.bat"
     assert migration.runtime_text("call sanae.bat") == "call annie_core.bat"
     assert migration.operational_name("annie.bat") == "annie.bat"
+
+def test_python_paths_and_development_branches_use_distinct_names():
+    assert migration.runtime_text('"C:/My Projects/sanae/sandbox.py"') == '"C:/My Projects/annie_core/sandbox.py"'
+    assert migration.runtime_text('branch.startswith("sanae/")') == 'branch.startswith("annie/")'
+
+
+def test_archive_globs_and_prefixes_remain_compatible():
+    source = 'files = root.glob("sanae-????-??-??.zip")\nday = name.removeprefix("sanae-")\n'
+    assert migration.rewrite_text("sanae/backup.py", source) == source
+    source = '        return Path(od) / "Sanae Backups"\n'
+    result = migration.rewrite_text("sanae/backup.py", source)
+    assert 'legacy.exists()' in result and '"Sanae Backups"' in result and '"Annie Backups"' in result
