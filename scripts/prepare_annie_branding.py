@@ -35,7 +35,7 @@ def runtime_text(text: str) -> str:
     text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
     text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
     text = text.replace("\\sanae\\", "/__ANNIE_ENGINE__/")
-    text = re.sub(r"(?<![\w/])sanae/", "__ANNIE_ENGINE__/", text)
+    text = re.sub(r"(?<!\w)sanae/(?=[\w/.-]+\.py\b)", "__ANNIE_ENGINE__/", text)
     return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
 
@@ -68,7 +68,10 @@ def rewrite_text(path: str, text: str) -> str:
         # Do not change encrypted vault bytes, Windows credential targets or the existing DB location.
         line = re.sub(r"\b[bB]([\"']).*?\1", protect, line)
         line = re.sub(r"([\"'])Sanae/.*?\1", protect, line)
-        line = re.sub(r"sanae-(?=\d{4}-|\{|\*)", protect, line)
+        if path.endswith("backup.py"):
+            line = re.sub(r"sanae-", protect, line)
+        else:
+            line = re.sub(r"sanae-(?=\d{4}-|\{|\*)", protect, line)
         for old_path in LEGACY_PATHS:
             if old_path in line:
                 saved.append(old_path)
@@ -81,6 +84,11 @@ def rewrite_text(path: str, text: str) -> str:
             line = re.sub(r"\bManas\b", "Priyanshu", line)
         result.append(line)
     rewritten = "".join(result)
+    if path == "sanae/backup.py":
+        rewritten = rewritten.replace(
+            '        return Path(od) / "Annie Backups"',
+            '        legacy = Path(od) / "Sanae Backups"\n'
+            '        return legacy if legacy.exists() else Path(od) / "Annie Backups"')
     if path == "tests/test_sanae.py":
         # Renaming the package changes lexical order, not clash detection.
         rewritten = re.sub(
