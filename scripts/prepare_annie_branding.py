@@ -41,6 +41,12 @@ def rewrite_text(path: str, text: str) -> str:
         if AUTHOR_NOTICE.search(line) or ("assert" in line and "not in" in line and re.search("sanae", line, re.I)):
             result.append(line)
             continue
+        if path.endswith("credstore.py") and re.match(r"\s*PREFIX\s*=", line):
+            result.append(line)
+            continue
+        if path.endswith("vault.py") and re.match(r"\s*HELLO_NAME\s*=", line):
+            result.append(line)
+            continue
         saved = []
         def protect(match):
             saved.append(match.group(0))
@@ -48,12 +54,6 @@ def rewrite_text(path: str, text: str) -> str:
         # Do not change encrypted vault bytes, Windows credential targets or the existing DB location.
         line = re.sub(r"\b[bB]([\"']).*?\1", protect, line)
         line = re.sub(r"([\"'])Sanae/.*?\1", protect, line)
-        if path.endswith("credstore.py") and re.match(r"\s*PREFIX\s*=", line):
-            result.append(line)
-            continue
-        if path.endswith("vault.py") and re.match(r"\s*HELLO_NAME\s*=", line):
-            result.append(line)
-            continue
         for old_path in LEGACY_PATHS:
             if old_path in line:
                 saved.append(old_path)
