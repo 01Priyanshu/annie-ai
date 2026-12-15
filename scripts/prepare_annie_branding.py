@@ -28,12 +28,13 @@ def operational_name(text: str) -> str:
     return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
 
-def runtime_text(text: str) -> str:
+def runtime_text(text: str, python_names: bool = True) -> str:
     text = text.replace("start_sanae.bat", "start_annie_core.bat").replace("sanae.bat", "annie_core.bat")
     # Spoken names, regexes, HTTP headers and filenames use Annie; Python imports
     # and source paths use annie_core. They must not be conflated.
-    text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
-    text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
+    if python_names:
+        text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
+        text = re.sub(r"\b(from|import) sanae\b", r"\1 __ANNIE_ENGINE__", text)
     text = text.replace("\\sanae\\", "/__ANNIE_ENGINE__/")
     text = re.sub(r"(?<![\w/])sanae/(?=[\w.*-])", "__ANNIE_ENGINE__/", text)
     text = re.sub(r"(?<!\w)sanae/(?=[\w/.-]+\.py\b)", "__ANNIE_ENGINE__/", text)
@@ -77,7 +78,7 @@ def rewrite_text(path: str, text: str) -> str:
             if old_path in line:
                 saved.append(old_path)
                 line = line.replace(old_path, "__ANNIE_PRESERVE_" + str(len(saved) - 1) + "__")
-        line = runtime_text(line)
+        line = runtime_text(line, python_names=not path.endswith((".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".kt", ".html")))
         for index, value in enumerate(saved):
             line = line.replace("__ANNIE_PRESERVE_" + str(index) + "__", value)
         if path in {"config.yaml", "persona.yaml", "personal.example.yaml"}:
