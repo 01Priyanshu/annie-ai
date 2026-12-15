@@ -164,3 +164,7 @@ def test_archive_globs_and_prefixes_remain_compatible():
     source = '        return Path(od) / "Sanae Backups"\n'
     result = migration.rewrite_text("sanae/backup.py", source)
     assert 'legacy.exists()' in result and '"Sanae Backups"' in result and '"Annie Backups"' in result
+
+def test_frontend_variable_declarations_and_members_keep_the_same_name():
+    source = 'const sanae = useSanae();\nconst stage = sanae.stage;\n'
+    assert migration.rewrite_text("dashboard/src/App.tsx", source) == 'const annie = useAnnie();\nconst stage = annie.stage;\n'
