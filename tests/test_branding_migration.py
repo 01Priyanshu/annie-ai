@@ -29,7 +29,7 @@ def test_database_and_acted_voice_paths_remain_compatible():
     result = migration.rewrite_text("config.yaml", source)
     assert "data/sanae.db" in result
     assert "models/voice/sanae" in result
-    assert "logs/annie_core.log" in result
+    assert "logs/annie.log" in result
 
 
 def test_vault_crypto_identifiers_are_not_renamed_with_the_window():
@@ -123,3 +123,24 @@ def test_existing_rename_destination_is_not_overwritten(tmp_path, monkeypatch):
         migration.prepare(tmp_path, apply=True)
     assert target.read_bytes() == b"unrelated existing file"
     assert (tmp_path / "sanae/__init__.py").read_bytes() == files["sanae/__init__.py"]
+
+
+def test_spoken_names_headers_and_python_namespaces_remain_distinct():
+    source = 'from sanae import listen\npattern = r"(?:sanae|max)"\nheader = "x-sanae-device"\nmodule = "sanae.main"\nfile = "hey_sanae.onnx"\nword = {"sanae": 1}\n'
+    result = migration.rewrite_text("sanae/app.py", source)
+    assert 'from annie_core import listen' in result
+    assert 'r"(?:annie|max)"' in result
+    assert '"x-annie-device"' in result
+    assert '"annie_core.main"' in result
+    assert '"hey_annie.onnx"' in result
+    assert '{"annie": 1}' in result
+
+
+def test_split_database_paths_and_old_backup_names_remain_usable():
+    source = 'db = root / "data" / "sanae.db"\narchive = "sanae-2026-10-27.zip"\n'
+    assert migration.rewrite_text("module.py", source) == source
+
+
+def test_unrelated_negative_assertion_does_not_freeze_brand_name():
+    source = 'assert {"Sanae"} <= set(names) and "notes" not in names\n'
+    assert '"Annie"' in migration.rewrite_text("tests/test_projects.py", source)
