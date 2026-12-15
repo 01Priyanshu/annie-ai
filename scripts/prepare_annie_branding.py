@@ -22,12 +22,14 @@ AUTHOR_NOTICE = re.compile(r"copyright|authored by|written by|created by|origina
 
 
 def operational_name(text: str) -> str:
+    text = text.replace("start_sanae.bat", "start_annie_core.bat").replace("sanae.bat", "annie_core.bat")
     # Only the Python engine directory gets the internal package suffix.
     text = re.sub(r"^sanae(?=/|$)", "__ANNIE_ENGINE__", text)
     return text.replace("SANAE", "ANNIE").replace("Sanae", "Annie").replace("sanae", "annie").replace("__ANNIE_ENGINE__", "annie_core")
 
 
 def runtime_text(text: str) -> str:
+    text = text.replace("start_sanae.bat", "start_annie_core.bat").replace("sanae.bat", "annie_core.bat")
     # Spoken names, regexes, HTTP headers and filenames use Annie; Python imports
     # and source paths use annie_core. They must not be conflated.
     text = re.sub(r"(?<![\w./])sanae\.(?!log\b|db\b|py\b|onnx\b|ya?ml\b|json\b|md\b|toml\b|txt\b|bat\b|ps1\b)", "__ANNIE_ENGINE__.", text)
