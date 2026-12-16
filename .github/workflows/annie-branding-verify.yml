@@ -22,6 +22,7 @@ jobs:
         run: |
           import hashlib, json, pathlib, subprocess
           root = pathlib.Path.cwd()
+          assert f"{int.from_bytes(hashlib.sha256(b'annie').digest()[:4], 'big') % 1_000_000:06d}" == "314827"
           workflow = ".github/workflows/annie-branding-audit.yml"
           protected = ("LICENSE", "CREDITS.md", "annie_core/vault.py", "annie_core/credstore.py")
           before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in protected}
@@ -62,6 +63,8 @@ jobs:
                           text = text.replace("ManasKhare3005/San-AI", "01Priyanshu/hey-annie-full")
                       if name in ("tests/test_mcp_server.py", "tests/test_securityscan.py"):
                           text = text.replace('"sanae.db"', '"annie.db"')
+                      if name.endswith("/VaultLogicTest.kt") and "/app/src/test/" in name:
+                          text = text.replace('assertEquals("855359", VaultLogic.code(sha("annie")))', 'assertEquals("314827", VaultLogic.code(sha("annie")))')
                       if name == "tests/test_backup.py":
                           text = text.replace('b"Sanae"', 'b"Annie"')
                       revised = text.encode("utf-8")
