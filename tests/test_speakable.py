@@ -2,7 +2,7 @@
 from annie_core.speakable import ExtraLexicon, number_words, ordinal_words, speakable, to_kokoro
 
 KNOWN = {"your", "next", "class", "is", "at", "due", "friday", "c", "s", "e", "p", "m", "he", "ha",
-         "well", "known", "the", "were", "wild", "mhm", "that's", "it", "o'clock", "nine", "manas",
+         "well", "known", "the", "were", "wild", "mhm", "that's", "it", "o'clock", "nine", "priyanshu",
          "and", "five", "hundred", "seventy-nine", "seventy", "two", "thirty", "eleven", "fifty-nine", "fifty"}
 TOKENS = set("sɑnˈIʧɜɹʤʌwɔɾəbmzpɪjAOYW")
 
@@ -27,8 +27,8 @@ def test_money_percent_years_plurals_and_oclock():
 
 
 def test_contractions_stay_whole_and_unknown_names_are_reported():
-    out, unknown = speakable("That's it, Priya and Manas, well-known.", KNOWN)
-    assert out == "That's it, Priya and Manas, well known." and unknown == ["Priya"]
+    out, unknown = speakable("That's it, Priya and Priyanshu, well-known.", KNOWN)
+    assert out == "That's it, Priya and Priyanshu, well known." and unknown == ["Priya"]
 
 
 def test_ipa_to_kokoro_tokens_matches_the_lexicon_style():

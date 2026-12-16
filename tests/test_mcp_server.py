@@ -11,7 +11,7 @@ NOW = dt.datetime(2026, 10, 29, 12, 0)
 
 
 def make_db(tmp_path):
-    path = tmp_path / "sanae.db"
+    path = tmp_path / "annie.db"
     store = MemoryStore(str(path), Embed())
     from annie_core.journal import Journal
     Journal(store)

@@ -35,8 +35,8 @@ from annie_core.server import Runtime, serve  # noqa: E402
 OUT = ROOT / "docs" / "images"
 DIST = ROOT / "dashboard" / "dist"
 PORT = 8791
-PHONE = ROOT / "android/app/src/test/snapshots/images/com.manaskhare.annie_"
-WATCH = ROOT / "android/wear/src/test/snapshots/images/com.manaskhare.annie.watch_ScreensTest_"
+PHONE = ROOT / "android/app/src/test/snapshots/images/com.priyanshupatra.annie_"
+WATCH = ROOT / "android/wear/src/test/snapshots/images/com.priyanshupatra.annie.watch_ScreensTest_"
 
 
 def seed(ctx, store):

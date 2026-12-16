@@ -13,7 +13,7 @@ import numpy as np
 
 # Her voice, described (the designer invents the voice from this)
 # Pinned tight: a loose description gave each mood a different woman (speaker similarity to neutral
-# 0.28-0.65, pitch 205-327 Hz). Manas likes the mature one: so a fixed, mature woman in every mood.
+# 0.28-0.65, pitch 205-327 Hz). Keep one fixed, mature female voice across moods.
 VOICE = ("The same woman every time: about 26 years old, a mature, warm, smooth voice, low-to-medium pitch, "
          "relaxed and confident, natural and conversational, a little teasing, American English. "
          "Never childish, squeaky, girlish or high-pitched.")

@@ -473,7 +473,7 @@ def render(times: list[str], samples: int, keep_blend: bool, scale: int, gpu: bo
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    if gpu:                                            # OptiX on the RTX card (Manas: fine for one-off renders)
+    if gpu:                                            # OptiX on the RTX card (suitable for one-off renders)
         prefs = bpy.context.preferences.addons["cycles"].preferences
         for kind in ("OPTIX", "CUDA"):
             try:

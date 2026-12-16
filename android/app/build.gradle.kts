@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.manaskhare.annie"
+    namespace = "com.priyanshupatra.annie"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.manaskhare.max"
+        applicationId = "com.priyanshupatra.annie"
         minSdk = 29
         targetSdk = 35
         versionCode = 1

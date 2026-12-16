@@ -9,7 +9,7 @@
         android:shortcutLongLabel="@string/shortcut_talk">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.manaskhare.annie"
-            android:targetClass="com.manaskhare.annie.AssistActivity" />
+            android:targetPackage="com.priyanshupatra.annie"
+            android:targetClass="com.priyanshupatra.annie.AssistActivity" />
     </shortcut>
 </shortcuts>

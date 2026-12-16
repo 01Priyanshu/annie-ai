@@ -344,7 +344,7 @@ class DevLoop:
         request = request.strip()
         if len(request) < 5:
             raise ValueError("Describe the change in a few words.")
-        repo = Path(repo).resolve() if repo else ROOT       # long form: Claude Code balks at 8.3 names (MANASK~1)
+        repo = Path(repo).resolve() if repo else ROOT       # long form: Claude Code balks at 8.3 names (short Windows user-directory aliases)
         annie = repo == ROOT.resolve()
         base = "main"
         if not annie:

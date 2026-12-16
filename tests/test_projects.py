@@ -33,7 +33,7 @@ def make_repo(path: Path, files: dict[str, str] | None = None) -> Path:
 
 
 def test_github_remote_and_window_title_parsing():
-    assert github_slug("https://github.com/ManasKhare3005/San-AI.git") == "ManasKhare3005/San-AI"
+    assert github_slug("https://github.com/01Priyanshu/hey-annie-full.git") == "01Priyanshu/hey-annie-full"
     assert github_slug("git@github.com:me/flock.git") == "me/flock"
     assert github_slug("https://gitlab.com/me/flock.git") is None
     ps = [Project("Flock", Path("C:/p/Flock")), Project("focus-react", Path("C:/p/focus-react")),

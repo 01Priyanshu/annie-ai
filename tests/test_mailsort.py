@@ -38,7 +38,7 @@ def make(senders=(), t=dt.datetime(2026, 12, 9, 20, 30)):
     ctx = NS(memory=NS(get=kv.get, set=kv.__setitem__), mail=NS(search=lambda q, n: list(INBOX), names=["personal"]))
     clock = {"t": t.timestamp()}
     s = MailSorter(ctx, FakeLLM(), "qwen", lambda kind, data: sent.append((kind, data)), senders=list(senders),
-                   summary_time="21:00", user="Manas", clock=lambda: clock["t"])
+                   summary_time="21:00", user="Priyanshu", clock=lambda: clock["t"])
     return s, sent, clock
 
 

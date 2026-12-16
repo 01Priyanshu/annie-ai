@@ -71,7 +71,7 @@ function convert(m: Toon): THREE.Material {
   return p;
 }
 
-/** Her face is lit like the rest (Manas chose "3D all over"); ?face=toon keeps it as drawn instead. */
+/** Her face uses the same three-dimensional lighting as the rest; ?face=toon keeps it as drawn instead. */
 const FACE_3D = new URLSearchParams(location.search).get("face") !== "toon";
 function keep(m: THREE.Material): boolean {
   if (FACE_3D || (m as Toon).isOutline) return false;

@@ -19,7 +19,7 @@ What it does:
 
 ## Install (once)
 
-The phone and watch apps share one app id (`com.manaskhare.max`) and must be signed with the same
+The phone and watch apps share one app id (`com.priyanshupatra.annie`) and must be signed with the same
 key. `build.ps1` builds both on this laptop, so they are.
 
 1. **Update the phone app** to a build with the watch relay: Annie → Settings → App update (after

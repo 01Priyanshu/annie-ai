@@ -246,7 +246,7 @@ class Conversation:
             return " ".join(parts) or None
 
     def lately(self, within_s: float = 300, words: int = 60) -> str:
-        """The last exchange, as plain words ("Manas: ... Annie: ..."), if it was within `within_s`:
+        """The last exchange, as plain words ("Priyanshu: ... Annie: ..."), if it was within `within_s`:
         Whisper's hint for the next thing they say ("husky" after "what's your favourite dog?",
         not "who's keys"). "" when there's no chat going on."""
         import re

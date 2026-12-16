@@ -125,7 +125,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="com.manaskhare.annie.assist"
+            android:taskAffinity="com.priyanshupatra.annie.assist"
             android:theme="@style/Theme.Annie.Sheet">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />

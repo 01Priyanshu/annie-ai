@@ -97,7 +97,7 @@ def test_backups_are_encrypted_and_open_with_the_recovery_code(tmp_path, monkeyp
     names = sorted(p.name for p in out.iterdir())
     assert names == ["backup-key.json", "files", "sanae-2026-10-20.zip.enc", "sanae-2026-10-27.zip.enc"]
     raw = (out / "sanae-2026-10-27.zip.enc").read_bytes()
-    assert b"hello" not in raw and b"Sanae" not in raw and code not in (out / "backup-key.json").read_text()
+    assert b"hello" not in raw and b"Annie" not in raw and code not in (out / "backup-key.json").read_text()
     mirrored = sorted(p.name for p in (out / "files" / "data" / "scrapbook").iterdir())
     assert mirrored == ["1.jpg.enc"] and b"jpeg" not in (out / "files" / "data" / "scrapbook" / "1.jpg.enc").read_bytes()
     assert info["copied"] == 1 and b.run()["copied"] == 0 and b.latest() == "2026-10-27"

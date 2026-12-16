@@ -6,7 +6,7 @@ from annie_core import securityscan as S
 
 
 def test_finds_secrets_kept_by_mistake_without_reading_them_out(tmp_path):
-    db = tmp_path / "sanae.db"
+    db = tmp_path / "annie.db"
     con = sqlite3.connect(db)
     con.execute("CREATE TABLE turns (user TEXT, reply TEXT, n INTEGER)")
     con.execute("INSERT INTO turns VALUES ('my bank pin is 8812', 'ok', 1)")

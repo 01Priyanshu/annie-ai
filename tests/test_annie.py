@@ -2557,7 +2557,7 @@ def test_api_phone_crash_report_is_logged(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "ROOT", tmp_path)
     client, _ = api_client()
     assert client.post("/api/phone/crash", content=b"  ").status_code == 400
-    report = "crash at 2026-10-26 07:40\njava.lang.IllegalStateException: boom\n\tat com.manaskhare.annie.ui.WeekStory"
+    report = "crash at 2026-10-26 07:40\njava.lang.IllegalStateException: boom\n\tat com.priyanshupatra.annie.ui.WeekStory"
     assert client.post("/api/phone/crash", content=report.encode()).json() == {"ok": True}
     saved = (tmp_path / "logs" / "phone-crash.log").read_text(encoding="utf-8")
     assert "IllegalStateException: boom" in saved and saved.startswith("===== received ")

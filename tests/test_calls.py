@@ -19,7 +19,7 @@ def test_what_counts_as_call_me():
         ("call_me", {"when": "in 20 minutes", "why": "check on the laundry"})
     assert c.route("call me tomorrow at 7 am so I wake up") == ("call_me", {"when": "tomorrow at 7 am", "why": "I wake up"})
     assert c.route("don't call me") == ("cancel_call", {})
-    for s in ["call me Manas", "call me crazy but I like it", "call me maybe", "you can call me by my nickname",
+    for s in ["call me Priyanshu", "call me crazy but I like it", "call me maybe", "you can call me by my nickname",
               "call mom at 5"]:
         assert c.route(s) is None and not CALL_ME.search(s), s
 
