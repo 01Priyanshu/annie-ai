@@ -1,36 +1,201 @@
-name: Annie branding audit
+name: Annie branding cleanup preview
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  audit:
-    runs-on: ubuntu-latest
+  desktop:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: List remaining tracked references
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Prepare targeted Annie branding cleanup
+        shell: python
         run: |
-          python3 - <<'PY'
-          import json, pathlib, re, subprocess
-          pattern = re.compile("sanae|manas", re.I)
-          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-          report = {}
-          for name in paths:
-              if not name or name == ".github/workflows/annie-branding-audit.yml":
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          workflow = ".github/workflows/annie-branding-audit.yml"
+          protected = ("LICENSE", "CREDITS.md", "annie_core/vault.py", "annie_core/credstore.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in protected}
+          names = [p.decode() for p in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]
+          plan = []
+          for name in names:
+              if name == workflow or name in ("LICENSE", "CREDITS.md"):
                   continue
-              path = pathlib.Path(name)
+              path = root / name
               if not path.is_file():
                   continue
+              target = name.replace("/com/manaskhare/", "/com/priyanshupatra/").replace("com.manaskhare.annie", "com.priyanshupatra.annie")
               data = path.read_bytes()
-              if b"\0" in data:
+              revised = data
+              if b"\0" not in data:
+                  try:
+                      text = data.decode("utf-8")
+                  except UnicodeDecodeError:
+                      text = None
+                  if text is not None:
+                      text = text.replace("com.manaskhare.max", "com.priyanshupatra.annie")
+                      text = text.replace("com.manaskhare.annie", "com.priyanshupatra.annie")
+                      if name == "annie_core/music.py":
+                          text = text.replace("Sanae/1.0 (personal voice assistant; https://github.com/ManasKhare3005/hey-sanae) python-requests", "Annie/1.0 (personal voice assistant; https://github.com/01Priyanshu/hey-annie-full) python-requests")
+                      if name == "annie_core/conversation.py":
+                          text = text.replace('("Manas: ... Annie: ...")', '("Priyanshu: ... Annie: ...")')
+                      if name == "annie_core/devloop.py":
+                          text = text.replace("(MANASK~1)", "(short Windows user-directory aliases)")
+                      if name == "dashboard/src/avatar/lifelike.ts":
+                          text = text.replace('Her face is lit like the rest (Manas chose "3D all over");', 'Her face uses the same three-dimensional lighting as the rest;')
+                      if name == "scripts/make_voice.py":
+                          text = text.replace("Manas likes the mature one: so a fixed, mature woman in every mood.", "Keep one fixed, mature female voice across moods.")
+                      if name == "scripts/room/build_room.py":
+                          text = text.replace("(Manas: fine for one-off renders)", "(suitable for one-off renders)")
+                      if name in ("tests/test_calls.py", "tests/test_mailsort.py", "tests/test_speakable.py"):
+                          text = text.replace("Manas", "Priyanshu").replace('"manas"', '"priyanshu"')
+                      if name == "tests/test_projects.py":
+                          text = text.replace("ManasKhare3005/San-AI", "01Priyanshu/hey-annie-full")
+                      if name in ("tests/test_mcp_server.py", "tests/test_securityscan.py"):
+                          text = text.replace('"sanae.db"', '"annie.db"')
+                      if name == "tests/test_backup.py":
+                          text = text.replace('b"Sanae"', 'b"Annie"')
+                      revised = text.encode("utf-8")
+              if target != name or revised != data:
+                  if target != name and (root / target).exists():
+                      raise SystemExit("Rename collision: " + target)
+                  plan.append((name, target, revised))
+          targets = [target.casefold() for name, target, data in plan]
+          if len(set(targets)) != len(targets):
+              raise SystemExit("Duplicate destinations.")
+          for name, target, data in plan:
+              destination = root / target
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              if target != name:
+                  subprocess.run(["git", "mv", "--", name, target], check=True)
+              destination.write_bytes(data)
+          for name, digest in before.items():
+              if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit("Protected notice or credential identifier changed: " + name)
+          subprocess.run(["git", "add", "--all"], check=True)
+          report = {
+              "files_changed": len(plan),
+              "files_renamed": sum(name != target for name, target, data in plan),
+              "changes": [{"from": name, "to": target} for name, target, data in plan],
+              "protected_sha256": before,
+          }
+          out = pathlib.Path(__import__("os").environ["RUNNER_TEMP"])
+          (out / "annie-cleanup-report.json").write_text(json.dumps(report, indent=2))
+          (out / "annie-cleanup.patch").write_bytes(subprocess.check_output(["git", "diff", "--cached", "--binary"]))
+          print(json.dumps({k:v for k,v in report.items() if k != "changes"}, indent=2))
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python -m pytest -q
+      - run: npm ci
+        working-directory: dashboard
+      - run: node --test tests/avatar-face.test.mjs
+        working-directory: dashboard
+      - run: npm run build
+        working-directory: dashboard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: annie-cleanup-review
+          path: |
+            ${{ runner.temp }}/annie-cleanup.patch
+            ${{ runner.temp }}/annie-cleanup-report.json
+          retention-days: 7
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Prepare targeted Annie branding cleanup
+        shell: python
+        run: |
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          workflow = ".github/workflows/annie-branding-audit.yml"
+          protected = ("LICENSE", "CREDITS.md", "annie_core/vault.py", "annie_core/credstore.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in protected}
+          names = [p.decode() for p in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]
+          plan = []
+          for name in names:
+              if name == workflow or name in ("LICENSE", "CREDITS.md"):
                   continue
-              lines = [(n, line.strip()[:500]) for n, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1) if pattern.search(line)]
-              if lines or pattern.search(name):
-                  report[name] = lines
-          print("MATCHING FILES:", len(report))
-          for name, lines in report.items():
-              print("FILE:", name, "MATCHES:", len(lines))
-              for number, line in lines:
-                  print(f"  {number}: {line}")
-          pathlib.Path("branding-reference-audit.json").write_text(json.dumps(report, indent=2))
-          PY
+              path = root / name
+              if not path.is_file():
+                  continue
+              target = name.replace("/com/manaskhare/", "/com/priyanshupatra/").replace("com.manaskhare.annie", "com.priyanshupatra.annie")
+              data = path.read_bytes()
+              revised = data
+              if b"\0" not in data:
+                  try:
+                      text = data.decode("utf-8")
+                  except UnicodeDecodeError:
+                      text = None
+                  if text is not None:
+                      text = text.replace("com.manaskhare.max", "com.priyanshupatra.annie")
+                      text = text.replace("com.manaskhare.annie", "com.priyanshupatra.annie")
+                      if name == "annie_core/music.py":
+                          text = text.replace("Sanae/1.0 (personal voice assistant; https://github.com/ManasKhare3005/hey-sanae) python-requests", "Annie/1.0 (personal voice assistant; https://github.com/01Priyanshu/hey-annie-full) python-requests")
+                      if name == "annie_core/conversation.py":
+                          text = text.replace('("Manas: ... Annie: ...")', '("Priyanshu: ... Annie: ...")')
+                      if name == "annie_core/devloop.py":
+                          text = text.replace("(MANASK~1)", "(short Windows user-directory aliases)")
+                      if name == "dashboard/src/avatar/lifelike.ts":
+                          text = text.replace('Her face is lit like the rest (Manas chose "3D all over");', 'Her face uses the same three-dimensional lighting as the rest;')
+                      if name == "scripts/make_voice.py":
+                          text = text.replace("Manas likes the mature one: so a fixed, mature woman in every mood.", "Keep one fixed, mature female voice across moods.")
+                      if name == "scripts/room/build_room.py":
+                          text = text.replace("(Manas: fine for one-off renders)", "(suitable for one-off renders)")
+                      if name in ("tests/test_calls.py", "tests/test_mailsort.py", "tests/test_speakable.py"):
+                          text = text.replace("Manas", "Priyanshu").replace('"manas"', '"priyanshu"')
+                      if name == "tests/test_projects.py":
+                          text = text.replace("ManasKhare3005/San-AI", "01Priyanshu/hey-annie-full")
+                      if name in ("tests/test_mcp_server.py", "tests/test_securityscan.py"):
+                          text = text.replace('"sanae.db"', '"annie.db"')
+                      if name == "tests/test_backup.py":
+                          text = text.replace('b"Sanae"', 'b"Annie"')
+                      revised = text.encode("utf-8")
+              if target != name or revised != data:
+                  if target != name and (root / target).exists():
+                      raise SystemExit("Rename collision: " + target)
+                  plan.append((name, target, revised))
+          targets = [target.casefold() for name, target, data in plan]
+          if len(set(targets)) != len(targets):
+              raise SystemExit("Duplicate destinations.")
+          for name, target, data in plan:
+              destination = root / target
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              if target != name:
+                  subprocess.run(["git", "mv", "--", name, target], check=True)
+              destination.write_bytes(data)
+          for name, digest in before.items():
+              if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit("Protected notice or credential identifier changed: " + name)
+          subprocess.run(["git", "add", "--all"], check=True)
+          report = {
+              "files_changed": len(plan),
+              "files_renamed": sum(name != target for name, target, data in plan),
+              "changes": [{"from": name, "to": target} for name, target, data in plan],
+              "protected_sha256": before,
+          }
+          out = pathlib.Path(__import__("os").environ["RUNNER_TEMP"])
+          (out / "annie-cleanup-report.json").write_text(json.dumps(report, indent=2))
+          (out / "annie-cleanup.patch").write_bytes(subprocess.check_output(["git", "diff", "--cached", "--binary"]))
+          print(json.dumps({k:v for k,v in report.items() if k != "changes"}, indent=2))
+      - name: Compile and test phone and watch
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :wear:testDebugUnitTest :app:assembleDebug :wear:assembleDebug
