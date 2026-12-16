@@ -1,0 +1,36 @@
+name: Annie branding audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List remaining tracked references
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          pattern = re.compile("sanae|manas", re.I)
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          report = {}
+          for name in paths:
+              if not name or name == ".github/workflows/annie-branding-audit.yml":
+                  continue
+              path = pathlib.Path(name)
+              if not path.is_file():
+                  continue
+              data = path.read_bytes()
+              if b"\0" in data:
+                  continue
+              lines = [(n, line.strip()[:500]) for n, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1) if pattern.search(line)]
+              if lines or pattern.search(name):
+                  report[name] = lines
+          print("MATCHING FILES:", len(report))
+          for name, lines in report.items():
+              print("FILE:", name, "MATCHES:", len(lines))
+              for number, line in lines:
+                  print(f"  {number}: {line}")
+          pathlib.Path("branding-reference-audit.json").write_text(json.dumps(report, indent=2))
+          PY
