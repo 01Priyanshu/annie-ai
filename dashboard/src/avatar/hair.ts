@@ -1,7 +1,7 @@
 /**
  * Her hair's air: the spring bones' gravity drifts a little over time (slow, overlapping waves), so when
  * she's still her hair still breathes and sways a touch instead of hanging frozen. The model file gives
- * the springs their softness and length (sanae/avatar/refine.py); this only nudges the pull's direction.
+ * the springs their softness and length (annie_core/avatar/refine.py); this only nudges the pull's direction.
  */
 import * as THREE from "three";
 import type { VRM } from "@pixiv/three-vrm";

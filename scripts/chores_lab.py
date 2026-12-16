@@ -3,7 +3,7 @@ tasks with the right tool, and keep them apart from todos, reminders and voice r
 
     .venv\\Scripts\\python scripts\\chores_lab.py
 
-Throwaway database (SANAE_LAB=1): nothing ends up in your real memory or on the phone. Every
+Throwaway database (ANNIE_LAB=1): nothing ends up in your real memory or on the phone. Every
 yes/no answers no.
 """
 from __future__ import annotations
@@ -14,13 +14,13 @@ import tempfile
 import time
 from pathlib import Path
 
-os.environ["SANAE_LAB"] = "1"
+os.environ["ANNIE_LAB"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sanae.config import load_config  # noqa: E402
-from sanae.main import build  # noqa: E402
+from annie_core.config import load_config  # noqa: E402
+from annie_core.main import build  # noqa: E402
 
 REQUESTS = [
     "add water the plants to my routine, every day",

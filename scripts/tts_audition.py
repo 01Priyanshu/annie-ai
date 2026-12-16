@@ -19,10 +19,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sanae.tts import KokoroTTS, PiperTTS  # noqa: E402
+from annie_core.tts import KokoroTTS, PiperTTS  # noqa: E402
 
-NAME = "Sanae"
-SOUNDS = {"Sanae": "Sah-nah-eh"}       # what config.yaml tts.spellings will use (pick below)
+NAME = "Annie"
+SOUNDS = {"Annie": "Sah-nah-eh"}       # what config.yaml tts.spellings will use (pick below)
 LINES = [
     f"Hey, it's {NAME}! You're back. I was starting to think you forgot about me.",
     "Your lab report is due tomorrow at eleven fifty nine. Want me to remind you tonight?",
@@ -95,7 +95,7 @@ def main():
             w.writerows(rows)
     # ways to say the name, in the first Kokoro voice
     tts = KokoroTTS(KOKORO, "af_heart", SPEED["kokoro"], soft=SOFT)
-    for i, spelling in enumerate(["Sanae", "Sah-nah-eh", "Sanaeh", "Sahnahay"], 1):
+    for i, spelling in enumerate(["Annie", "Sah-nah-eh", "Annieh", "Sahnahay"], 1):
         audio, sr = tts.synthesize(f"Hi, I'm {spelling}. {spelling} is here.")
         save(OUT / f"name-{i}-{spelling}.wav", audio, sr)
     print(f"\nSaved to {OUT}")

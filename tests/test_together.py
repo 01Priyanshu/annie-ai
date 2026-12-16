@@ -1,7 +1,7 @@
 import datetime as dt
 
-from sanae.memory import MemoryStore
-from sanae.together import Together, parse_days, together_route
+from annie_core.memory import MemoryStore
+from annie_core.together import Together, parse_days, together_route
 
 
 class Clock:

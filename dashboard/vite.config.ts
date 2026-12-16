@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// In development, API calls and the event WebSocket go to the running Sanae process.
+// In development, API calls and the event WebSocket go to the running Annie process.
 export default defineConfig({
   plugins: [react()],
   server: {

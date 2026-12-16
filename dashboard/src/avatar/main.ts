@@ -1,12 +1,12 @@
 /**
- * Sanae's avatar: a VRM character that follows Sanae over the dashboard WebSocket (see behaviour.ts
+ * Annie's avatar: a VRM character that follows Annie over the dashboard WebSocket (see behaviour.ts
  * for what it does in each state and link.ts for the connection). URL options (the desktop window,
- * sanae/avatar, fills them in from config.yaml):
+ * annie_core/avatar, fills them in from config.yaml):
  *   ?fps=90      frame-rate cap; 0 = every screen refresh (a cap that doesn't divide the refresh
  *                rate, e.g. 60 on a 144 Hz screen, makes motion judder)
  *   ?asleep_fps=30 / ?busy_fps=30   while the models sleep / while Whisper transcribes
- *   ?ws=...      Sanae's event WebSocket;  ?lipsync_ms=80  mouth delay vs the event
- *   ?standalone=1  don't close when Sanae is gone
+ *   ?ws=...      Annie's event WebSocket;  ?lipsync_ms=80  mouth delay vs the event
+ *   ?standalone=1  don't close when Annie is gone
  *   ?frame=upper upper body (default) or full
  *   ?tex=1024    shrink textures larger than this (0 = keep the originals)
  *   ?scale=2     render at this many pixels per screen pixel (supersampling: cleaner hair and edges)
@@ -14,12 +14,12 @@
  *   ?debug=1     on-screen stats (fps, draw calls, triangles, GPU name)
  *   ?model=...   VRM to load (default avatar/model.vrm)
  *   ?bubble=84   px strip above her for the speech bubble (0 = no bubbles)
- *   ?close_asleep=8  models asleep this long (s) -> close the window (0 = never); Sanae reopens it
+ *   ?close_asleep=8  models asleep this long (s) -> close the window (0 = never); Annie reopens it
  *   ?season=0    no seasonal looks (hats, clips, late-night bun, sleepy eyes; see season.ts)
  *   ?date=2026-10-31T23:30   pretend it's then (seasonal looks, for checks)
  *   ?stage=1     her own screen (a small second display she fills): a background, no outline,
- *                touch friendly (tap = talk, double tap = the Sanae app)
- * Mouse: a click on him = talk to Sanae (like the wake word), a double click opens the Sanae app, a drag
+ *                touch friendly (tap = talk, double tap = the Annie app)
+ * Mouse: a click on him = talk to Annie (like the wake word), a double click opens the Annie app, a drag
  * moves him (the window remembers where). When the pointer is near, he looks at it.
  * Every 2 s the stats are also handed to the desktop window (window.pywebview.api.report) so the
  * benchmark can read them.
@@ -166,7 +166,7 @@ let micLiveUntil = 0;
 // Hidden (tray toggle, or a fullscreen game in front): stop drawing entirely
 let hidden = false;
 let captureLabel = "";
-(window as unknown as { sanaeAvatar: unknown }).sanaeAvatar = {
+(window as unknown as { annieAvatar: unknown }).annieAvatar = {
   materials: () => materialKinds,
   wear: (kind: Kind, name: string) => (vrm ? (WORN[kind] = wear(vrm, kind, name)) : null),
   closet: () => (vrm ? closet(vrm) : null),
@@ -322,7 +322,7 @@ function frame(now: number) {
   const mode = modeOf(link);
   if (micLive && Date.now() > micLiveUntil) micLive = false;
   // "go to sleep": she dozes off, then (avatar.close_when_asleep) the window closes to free its memory;
-  // Sanae opens it again when the models wake up
+  // Annie opens it again when the models wake up
   if (CLOSE_ASLEEP_S > 0 && link.online && link.asleep) {
     asleepSince ||= now;
     if (now - asleepSince > CLOSE_ASLEEP_S * 1000) { asleepSince = Infinity; api()?.close?.(); }
@@ -460,7 +460,7 @@ setInterval(async () => {
   }
 }, 50);
 
-// ----- clicks: one = talk to Sanae, two = open the app; a drag (pywebview moves the window) is neither -----
+// ----- clicks: one = talk to Annie, two = open the app; a drag (pywebview moves the window) is neither -----
 let down: { x: number; y: number; at: number } | null = null;
 let clickTimer = 0;
 window.addEventListener("mousedown", (e) => { if (e.button === 0) down = { x: e.screenX, y: e.screenY, at: performance.now() }; });
@@ -485,7 +485,7 @@ window.addEventListener("mouseup", (e) => {
   }, 280);
 });
 
-// ----- outline: the window only takes clicks where Sanae is drawn -----
+// ----- outline: the window only takes clicks where Annie is drawn -----
 // Ten times a second he is drawn again into a tiny off-screen picture (one pixel per SHAPE_CELL
 // screen px), read back without waiting for the GPU (reading the real canvas stalled a frame each
 // time: the "lag"). Cells he covers in the last half second, grown by SHAPE_GROW cells, go to the

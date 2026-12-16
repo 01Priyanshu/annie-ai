@@ -1,5 +1,5 @@
 import type { MutableRefObject } from "react";
-import type { SanaeState, Message, OrbMode } from "../types";
+import type { AnnieState, Message, OrbMode } from "../types";
 import LiveFace from "./Face";
 
 const LABELS: Record<OrbMode, [string, string]> = {
@@ -17,7 +17,7 @@ type Props = {
   emotion: string;
   level: MutableRefObject<number>;
   lastWake: number;
-  state: SanaeState;
+  state: AnnieState;
   messages: Message[];
 };
 

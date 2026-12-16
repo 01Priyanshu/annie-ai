@@ -2,7 +2,7 @@
 
     .venv/Scripts/python scripts/friend_lab.py goals
 
-Safe: SANAE_LAB=1, temp DB, every yes/no answers no.
+Safe: ANNIE_LAB=1, temp DB, every yes/no answers no.
 """
 from __future__ import annotations
 
@@ -11,13 +11,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ["SANAE_LAB"] = "1"
+os.environ["ANNIE_LAB"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sanae.config import load_config  # noqa: E402
-from sanae.main import build  # noqa: E402
+from annie_core.config import load_config  # noqa: E402
+from annie_core.main import build  # noqa: E402
 
 CHATS = {
     "goals": ["I want to go to the gym 3 times a week", "yeah keep me to it", "just got back from the gym!",

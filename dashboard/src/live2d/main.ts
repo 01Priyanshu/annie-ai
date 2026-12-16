@@ -1,14 +1,14 @@
 /**
  * The desktop companion as a Live2D character (pixi.js + pixi-live2d-display; Cubism Core is
- * loaded by live2d.html from /live2d/, downloaded by setup.ps1). She follows Sanae's events over the
+ * loaded by live2d.html from /live2d/, downloaded by setup.ps1). She follows Annie's events over the
  * dashboard WebSocket (link.ts) and brain.ts turns them into parameter values every frame.
  *
- * URL options (the desktop window, sanae/avatar, fills them in from config.yaml):
+ * URL options (the desktop window, annie_core/avatar, fills them in from config.yaml):
  *   ?fps=60 ?asleep_fps=15 ?busy_fps=30 ?idle_fps=30   frame caps (0 = every refresh)
  *   ?ws=...  ?lipsync_ms=80  ?standalone=1  ?debug=1  ?scale=1.5 (render pixels per screen pixel)
  *   ?model=avatar/hiyori/Hiyori.model3.json   ?frame=0.5 (share of the model's height in view, from the top)
  *   ?glow=1  ?glow_color=9fe8ff  ?bubble=84 (px strip above her for the speech bubble, 0 = no bubbles)
- * Mouse: click = talk (like the wake word), double click = open the Sanae app, drag = move the window.
+ * Mouse: click = talk (like the wake word), double click = open the Annie app, drag = move the window.
  * Clicks only land on her: ten times a second her shape is worked out from the model's own meshes
  * (no GPU read-back) and handed to the window, which clips itself to it.
  */
@@ -80,7 +80,7 @@ const link = connect(WS, LIPSYNC_MS, {
 // ----- the model -----
 let model: Live2DModel | null = null;
 const values = new Map<string, number>();
-const raw = new Map<string, number>();   // debug: values set by hand (sanaeAvatar.raw), applied last
+const raw = new Map<string, number>();   // debug: values set by hand (annieAvatar.raw), applied last
 const glow = new GlowFilter({ distance: 10, outerStrength: 1.4, innerStrength: 0, color: GLOW_COLOR, quality: 0.15 });
 
 async function load() {
@@ -163,7 +163,7 @@ function frame(now: number) {
   lastT = now;
   if (micLive && Date.now() > micLiveUntil) micLive = false;
   // "go to sleep": she dozes off, then (avatar.close_when_asleep) the window closes to free its memory;
-  // Sanae opens it again when the models wake up
+  // Annie opens it again when the models wake up
   if (CLOSE_ASLEEP_S > 0 && link.online && link.asleep && !override.mode) {
     asleepSince ||= now;
     if (now - asleepSince > CLOSE_ASLEEP_S * 1000) { asleepSince = Infinity; api()?.close?.(); }
@@ -315,7 +315,7 @@ function fillTriangle(p: Float32Array, a: number, b: number, c: number, out: Uin
 
 // ----- hooks: the window hides her for games; checks drive her directly -----
 let captureLabel = "";
-(window as unknown as { sanaeAvatar: unknown }).sanaeAvatar = {
+(window as unknown as { annieAvatar: unknown }).annieAvatar = {
   setHidden: (h: boolean) => { hidden = h; },
   peek: (side: string) => brain.setPeek(side),
   emotion: (e: Emotion, ms = 60000) => brain.setEmotion(e, ms),

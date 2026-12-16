@@ -1,13 +1,13 @@
 """Wiping a whole list asks first; single deletes can be undone for 15 minutes."""
 from types import SimpleNamespace
 
-from sanae.agent import direct_route
-from sanae.tools import memory as memory_tools
-from sanae.tools import us as us_tools
-from sanae.tools.registry import ToolRegistry
-from sanae.undo import Undo
+from annie_core.agent import direct_route
+from annie_core.tools import memory as memory_tools
+from annie_core.tools import us as us_tools
+from annie_core.tools.registry import ToolRegistry
+from annie_core.undo import Undo
 from test_groceries import make
-from test_sanae import api_client
+from test_annie import api_client
 
 
 def test_undo_brings_back_todos_and_reminders():
@@ -46,7 +46,7 @@ def test_clearing_the_whole_grocery_list_asks_and_can_be_undone():
     assert g.items() == []
     memory = ToolRegistry(context=ctx)
     memory.tools["undo_last"] = None
-    from sanae.undo import undo_of
+    from annie_core.undo import undo_of
 
     assert undo_of(ctx).pop() == "Put it back: 2 grocery items."
     assert sorted((r["item"], r["qty"]) for r in g.items()) == [("milk", ""), ("tomatoes", "2 cans")]

@@ -12,6 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Sanae"
+rootProject.name = "Annie"
 include(":app")
 include(":wear")    // Galaxy Watch app (talks to the laptop through the phone app)

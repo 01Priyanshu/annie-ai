@@ -4,7 +4,7 @@
     .\\.venv\\Scripts\\python scripts\\benchmark.py --no-evals (skip the command accuracy run)
     .\\.venv\\Scripts\\python scripts\\benchmark.py --claude   (only the accuracy run, through Claude Code, your plan)
 
-Ollama must be running and Sanae must not be. Everything is local: Claude is forced off, tools are
+Ollama must be running and Annie must not be. Everything is local: Claude is forced off, tools are
 stubbed, storage is a temp folder, and no mic, speaker or screen is touched. All speech is synthetic
 (Piper voices), so the wake word and transcription results are a clean-room baseline, not a promise
 about your room and your accent.
@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-os.environ["SANAE_LAB"] = "1"                 # the real database is refused from here on
+os.environ["ANNIE_LAB"] = "1"                 # the real database is refused from here on
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -30,13 +30,13 @@ import psutil  # noqa: E402
 import requests  # noqa: E402
 from scipy.signal import resample_poly  # noqa: E402
 
-from sanae.config import load_config, resolve_path  # noqa: E402
-from sanae.evals import build_for_eval, run as run_evals  # noqa: E402
-from sanae.stt import SpeechToText  # noqa: E402
-from sanae.tone import ToneModel  # noqa: E402
-from sanae.tts import PiperTTS, make_voice  # noqa: E402
-from sanae.turn import TurnDetector  # noqa: E402
-from sanae.wakeword import make_detector  # noqa: E402
+from annie_core.config import load_config, resolve_path  # noqa: E402
+from annie_core.evals import build_for_eval, run as run_evals  # noqa: E402
+from annie_core.stt import SpeechToText  # noqa: E402
+from annie_core.tone import ToneModel  # noqa: E402
+from annie_core.tts import PiperTTS, make_voice  # noqa: E402
+from annie_core.turn import TurnDetector  # noqa: E402
+from annie_core.wakeword import make_detector  # noqa: E402
 
 OUT = ROOT / "docs" / "benchmarks.json"
 RATE = 16000
@@ -182,7 +182,7 @@ def bench_wake(cfg) -> dict:
         voices.append(name)
         for speed in (0.9, 1.0, 1.1):
             tts = PiperTTS(f"models/piper/{name}-medium.onnx", speed, spell)
-            call = to_16k(*tts.synthesize("Hey Sanae"))
+            call = to_16k(*tts.synthesize("Hey Annie"))
             call = call / max(np.abs(call).max(), 1e-6) * 0.5
             for lead in (0.8, 0.86, 0.93, 1.0):       # the frame boundary falls somewhere else each time
                 clip = np.concatenate([pad(lead), call, pad(1.5)])
@@ -231,7 +231,7 @@ def bench_small_models(cfg, clips) -> dict:
         turn.p_done("so I was thinking that maybe we could")
         times.append((time.perf_counter() - t0) * 1000)
     out["turn_ms"] = stats(times, 0)
-    from sanae.memory import FastEmbedder
+    from annie_core.memory import FastEmbedder
 
     embed = FastEmbedder()
     embed.embed(["warm up"])

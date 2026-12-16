@@ -3,9 +3,9 @@ import datetime as dt
 import tempfile
 from types import SimpleNamespace
 
-from sanae.cloudbrain import CloudBrain
-from sanae.firstline import FirstLineCheck
-from sanae.initiative import Moment, model_line
+from annie_core.cloudbrain import CloudBrain
+from annie_core.firstline import FirstLineCheck
+from annie_core.initiative import Moment, model_line
 
 NOW = dt.datetime(2026, 10, 27, 16, 11)
 
@@ -17,7 +17,7 @@ def checker(answer, hard=False):
         sent.append(prompt)
         return answer
 
-    brain = CloudBrain({"cloud": True}, "Alex", "Sanae", run=run, folder=tempfile.mkdtemp(), private_now=lambda: hard)
+    brain = CloudBrain({"cloud": True}, "Alex", "Annie", run=run, folder=tempfile.mkdtemp(), private_now=lambda: hard)
     return FirstLineCheck(brain), sent
 
 

@@ -1,11 +1,11 @@
 import datetime as dt
 from types import SimpleNamespace
 
-from sanae.bucket import Bucket
-from sanae.drawings import Drawings
-from sanae.memory import MemoryStore
-from sanae.scrapbook import Scrapbook
-from sanae.vision import Seen
+from annie_core.bucket import Bucket
+from annie_core.drawings import Drawings
+from annie_core.memory import MemoryStore
+from annie_core.scrapbook import Scrapbook
+from annie_core.vision import Seen
 from tests.test_journal import Clock, Embed
 
 

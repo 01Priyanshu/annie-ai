@@ -1,8 +1,8 @@
 """She calls you (calls.py): planning a call, ringing once, missed and declined calls stay quiet."""
 import datetime as dt
 
-from sanae.agent import part_route
-from sanae.calls import CALL_ME, PlannedCalls, you_form
+from annie_core.agent import part_route
+from annie_core.calls import CALL_ME, PlannedCalls, you_form
 
 T0 = dt.datetime(2026, 12, 9, 18, 0)
 
@@ -80,8 +80,8 @@ def test_the_live_call_opens_with_why_and_decline_endpoint(monkeypatch):
 
     import numpy as np
 
-    import sanae.tts as tts
-    from test_sanae import api_client
+    import annie_core.tts as tts
+    from test_annie import api_client
 
     monkeypatch.setattr(tts, "make_voice", lambda cfg: SimpleNamespace(
         synthesize=lambda text: (np.zeros(2205, np.float32), 22050)))

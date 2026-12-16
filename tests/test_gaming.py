@@ -1,8 +1,8 @@
 """Gaming together (gaming.py): sessions from game mode, progress in their words, no spoilers."""
 import random
 
-from sanae.gamelib import Game, Library
-from sanae.gaming import Gaming, hours_words
+from annie_core.gamelib import Game, Library
+from annie_core.gaming import Gaming, hours_words
 from tests.test_journal import Embed
 
 
@@ -15,7 +15,7 @@ class Clock:
 
 
 def store(tmp_path):
-    from sanae.memory import MemoryStore
+    from annie_core.memory import MemoryStore
 
     return MemoryStore(":memory:", Embed())
 

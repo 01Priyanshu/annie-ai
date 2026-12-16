@@ -5,8 +5,8 @@ import numpy as np
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from sanae import remote, us_api
-from sanae.call import ENDS, Call
+from annie_core import remote, us_api
+from annie_core.call import ENDS, Call
 
 
 def test_call_state_and_goodbyes():
@@ -24,7 +24,7 @@ def test_call_state_and_goodbyes():
 def make_app(heard: str):
     said = []
     agent = SimpleNamespace(add_said=lambda text, why="": said.append(text), last_tags=SimpleNamespace(emotion="happy"))
-    ctx = SimpleNamespace(agent=agent, persona=SimpleNamespace(name="Sanae"), call=None)
+    ctx = SimpleNamespace(agent=agent, persona=SimpleNamespace(name="Annie"), call=None)
     rt = SimpleNamespace(ctx=ctx, bus=SimpleNamespace(publish=lambda *a: None),
                          run_command=lambda text, source: f"(reply to {text} via {source})")
     app = FastAPI()

@@ -1,5 +1,5 @@
-# Command accuracy test: run with  .\.venv\Scripts\python -m sanae.evals
-# Each case: what the user says, the tool(s) Sanae should use ("none" = just answer), optional
+# Command accuracy test: run with  .\.venv\Scripts\python -m annie_core.evals
+# Each case: what the user says, the tool(s) Annie should use ("none" = just answer), optional
 # argument checks (substring, case-insensitive), and where it came from (default: laptop voice).
 # Tools are stubbed during the run, so nothing actually happens on the laptop or phone.
 # A case with "turns" is a short conversation; every turn is checked.
@@ -18,7 +18,7 @@ apps_and_system:
   - {say: "take a screenshot", expect: screenshot}
   - {say: "lock the laptop", expect: lock_screen}
   - {say: "shut down the laptop", expect: power}
-  - {say: "go to sleep sanae", expect: free_gpu}
+  - {say: "go to sleep annie", expect: free_gpu}
 
 web:
   - {say: "what's the latest news about nasa", expect: web_search}
@@ -153,7 +153,7 @@ time:
 conversation:
   - {say: "how are you doing", expect: none}
   - {say: "tell me a joke", expect: none}
-  - {say: "thanks sanae", expect: none}
+  - {say: "thanks annie", expect: none}
   - {say: "what's two plus two", expect: none}
   - {say: "give me a tip for staying focused", expect: none}
   - {say: "what can you do", expect: none}

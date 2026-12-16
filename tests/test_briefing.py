@@ -1,10 +1,10 @@
 """Morning briefing (briefing.py): when it's due, what she says, and "skip"."""
 import datetime as dt
 
-from sanae.briefing import ASK, GREETING, Briefing, Weather
-from sanae.canvas import CanvasItem
-from sanae.speech import interrupt_label
-from test_sanae import api_client
+from annie_core.briefing import ASK, GREETING, Briefing, Weather
+from annie_core.canvas import CanvasItem
+from annie_core.speech import interrupt_label
+from test_annie import api_client
 
 DAY = dt.datetime.combine(dt.date.today(), dt.time())
 OPEN_METEO = {"current": {"temperature_2m": 68.6, "weather_code": 0},
@@ -91,19 +91,19 @@ def test_quiet_day_and_no_weather():
 
 
 def test_greetings_and_asks():
-    for text in ("good morning", "Morning!", "hey", "hey sanae", "what's up", "I'm up"):
+    for text in ("good morning", "Morning!", "hey", "hey annie", "what's up", "I'm up"):
         assert GREETING.match(text), text
     for text in ("good morning, what's the weather?", "open spotify", "hey can you open youtube"):
         assert not GREETING.match(text), text
     assert ASK.search("brief me") and ASK.search("give me my morning rundown")
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     assert direct_route("brief me", {"morning_briefing": 1}) == ("morning_briefing", {})
 
 
 def test_briefing_and_weather_tools():
-    from sanae.tools import digest as digest_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import digest as digest_tools
+    from annie_core.tools.registry import ToolRegistry
 
     b, rt, clock = make(hour=9)
     reg = ToolRegistry(context=rt.ctx)
@@ -114,7 +114,7 @@ def test_briefing_and_weather_tools():
 
 
 def test_weather_and_day_questions_skip_the_model():
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     tools = {"morning_briefing": 1, "weather": 1, "day_summary": 1}
     for text in ("what's the weather like?", "is it going to rain today?", "how hot is it outside?", "do I need a jacket?"):
@@ -128,7 +128,7 @@ def test_weather_and_day_questions_skip_the_model():
 def test_day_summary_mail_wording():
     from types import SimpleNamespace as M
 
-    from sanae.digest import mail_line
+    from annie_core.digest import mail_line
 
     assert mail_line(M(sender="Maya", address="p@x", subject="the trip")) == "Maya about the trip"
     assert mail_line(M(sender="", address="p@x", subject="(no subject)")) == "p@x"

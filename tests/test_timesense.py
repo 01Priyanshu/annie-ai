@@ -1,7 +1,7 @@
 import datetime as dt
 
-from sanae.conversation import grounded_summary
-from sanae.timesense import TimeFilter, fix, greeting_note, part_of_day, stamp
+from annie_core.conversation import grounded_summary
+from annie_core.timesense import TimeFilter, fix, greeting_note, part_of_day, stamp
 
 AT = dt.datetime(2026, 10, 19, 13, 10)
 
@@ -44,13 +44,13 @@ def test_stamp_and_note():
 def test_summary_drops_made_up_clock_times():
     turns = [[{"role": "user", "content": "[Mon Oct 19 2026, 11:20 AM (morning)] remind me at 9 pm to call mom"},
               {"role": "assistant", "content": "[happy] Done, 9 PM it is."}]]
-    summary = "Sanae checks in at 8:15 AM. Alex wants a reminder at 9 PM to call his mom."
+    summary = "Annie checks in at 8:15 AM. Alex wants a reminder at 9 PM to call his mom."
     assert grounded_summary(summary, turns) == "Alex wants a reminder at 9 PM to call his mom."
 
 
 def test_lock_and_sleep_go_straight_to_their_tools():
     # from the phone the model answered "Locked and loaded!" / "Sleeping mode activated!" without calling anything
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     tools = {"lock_screen": 1, "power": 1, "free_gpu": 1}
     assert direct_route("Can you lock my laptop?", tools) == ("lock_screen", {})

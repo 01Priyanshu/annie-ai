@@ -1,7 +1,7 @@
 import datetime as dt
 
-from sanae.memory import MemoryStore
-from sanae.watching import Watching, parse
+from annie_core.memory import MemoryStore
+from annie_core.watching import Watching, parse
 from tests.test_journal import Clock, Embed
 
 

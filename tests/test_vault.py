@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from sanae import vault as V
-from sanae.vault import Vault, VaultError, capture, vault_route
+from annie_core import vault as V
+from annie_core.vault import Vault, VaultError, capture, vault_route
 
 
 class FakeHello:
@@ -93,10 +93,10 @@ def test_what_she_hears_goes_to_the_right_vault_tool(tmp_path):
 
 
 def test_saving_through_her_never_shows_the_value_to_the_model(tmp_path):
-    from tests.test_sanae import FakeLLM, make_agent, make_registry
+    from tests.test_annie import FakeLLM, make_agent, make_registry
 
-    from sanae.secrets_guard import MARK, redact
-    from sanae.tools import vault as vault_tools
+    from annie_core.secrets_guard import MARK, redact
+    from annie_core.tools import vault as vault_tools
 
     llm = FakeLLM([])
     reg = make_registry(tmp_path, llm)
@@ -138,7 +138,7 @@ def test_a_linked_phone_opens_items_itself_and_the_api_never_shows_a_value(tmp_p
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-    from tests.test_sanae import LOCAL, api_client
+    from tests.test_annie import LOCAL, api_client
 
     phone = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     der = phone.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)

@@ -3,14 +3,14 @@ import { assistantName } from "../name";
 
 /** Another device opened the dashboard: ask for a key, show the code, wait for the approval on the laptop. */
 export default function PairScreen() {
-  const [name, setName] = useState(() => localStorage.getItem("sanae-device-name") || "My other laptop");
+  const [name, setName] = useState(() => localStorage.getItem("annie-device-name") || "My other laptop");
   const [ask, setAsk] = useState<{ id: string; code: string; secret: string } | null>(null);
   const [status, setStatus] = useState("");
 
   const request = async () => {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const secret = btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, "x");
-    localStorage.setItem("sanae-device-name", name);
+    localStorage.setItem("annie-device-name", name);
     const res = await fetch("/api/devices/request", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, kind: "laptop", secret }) });
     const body = await res.json().catch(() => ({}));

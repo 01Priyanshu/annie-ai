@@ -11,7 +11,7 @@
  *   shrug   shoulders up, palms up in front (errors, "I'm not sure")
  *   chin    hand to chin, held while the big model thinks
  *   bounce  small happy hop (a task done)
- *   tilt    questioning head tilt, held while Sanae waits for a yes / no
+ *   tilt    questioning head tilt, held while Annie waits for a yes / no
  *   cheer   both fists up by the head, two little hops ([cheer] in her replies)
  *   cover_face  hands up over the face, head down, eyes shut (embarrassed, [cover_face])
  */

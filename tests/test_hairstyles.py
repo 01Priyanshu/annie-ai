@@ -3,8 +3,8 @@ import json
 
 import numpy as np
 
-from sanae.avatar import hairstyle
-from sanae.avatar import hairstyles
+from annie_core.avatar import hairstyle
+from annie_core.avatar import hairstyles
 
 
 def test_choice_prefers_the_saved_one(tmp_path):
@@ -27,7 +27,7 @@ def test_weights_hand_over_from_head_to_chest():
 
 
 def test_wardrobe_pick_is_saved_and_checked(tmp_path):
-    from sanae.avatar import save_worn, worn
+    from annie_core.avatar import save_worn, worn
     f = tmp_path / "look.json"
     save_worn("hair", "smooth", f)
     save_worn("outfit", "summer-dress", f)

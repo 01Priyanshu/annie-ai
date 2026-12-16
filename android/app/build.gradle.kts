@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.manaskhare.sanae"
+    namespace = "com.manaskhare.annie"
     compileSdk = 35
 
     defaultConfig {

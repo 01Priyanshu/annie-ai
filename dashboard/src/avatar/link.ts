@@ -1,11 +1,11 @@
 /**
- * The avatar's line to Sanae: the dashboard WebSocket (/api/ws). Keeps the few things the avatar
+ * The avatar's line to Annie: the dashboard WebSocket (/api/ws). Keeps the few things the avatar
  * reacts to (stage, models asleep, Whisper busy) and hands over moments (wake word, speech).
- * Reconnects on its own; reports "offline" while Sanae isn't there.
+ * Reconnects on its own; reports "offline" while Annie isn't there.
  *
- * Also turns what Sanae does into gestures (see gesture.ts):
+ * Also turns what Annie does into gestures (see gesture.ts):
  *   greeting heard, or the first wake word in a while -> wave
- *   Sanae asks for a yes / no -> questioning tilt (held), then nod (yes) or shake (no)
+ *   Annie asks for a yes / no -> questioning tilt (held), then nod (yes) or shake (no)
  *   the big model is called in -> hand to chin (held until the answer)
  *   the answer admits a failure ("I'm not sure", "I couldn't"...) or a tool failed -> shrug
  *   otherwise, if a tool did something this turn -> small happy bounce
@@ -27,7 +27,7 @@ export type LinkState = {
 type Handlers = {
   onWake?: () => void;
   onToggle?: () => void;
-  onOfflineLong?: () => void;        // Sanae has been gone for `offlineCloseMs`
+  onOfflineLong?: () => void;        // Annie has been gone for `offlineCloseMs`
   onGesture?: (name: GestureName) => void;
   onRelease?: (name: GestureName) => void;
   onReset?: () => void;              // tray "Reset avatar position"
@@ -43,7 +43,7 @@ type Handlers = {
 const GREETING = /^\W*(hi|hello|hey|hiya|yo|howdy|good (morning|afternoon|evening)|what'?s up|sup)\b/i;
 const FAILED = /\b(i'?m not sure|i am not sure|i don'?t know|i couldn'?t|i could not|i can'?t|i cannot|i was unable|i'?m unable|sorry)\b/i;
 const TOOL_FAILED = /^\s*(error|couldn'?t|could not|failed|sorry|unable|no )/i;
-const WAVE_AFTER_MS = 20 * 60 * 1000;   // the wake word gets a wave when Sanae hasn't been used for this long
+const WAVE_AFTER_MS = 20 * 60 * 1000;   // the wake word gets a wave when Annie hasn't been used for this long
 const GESTURES = new Set(["wave", "nod", "shake", "shrug", "chin", "bounce", "tilt"]);
 
 type Event = { kind: string; data: Record<string, unknown> };
@@ -175,7 +175,7 @@ export function connect(url: string, lipSyncDelayMs: number, handlers: Handlers,
       }
     };
     ws.onclose = () => {
-      if (state.online) {                      // just lost Sanae (not another failed retry while offline)
+      if (state.online) {                      // just lost Annie (not another failed retry while offline)
         offlineSince = performance.now();
         state.speech = null;
         if (state.sttBusy) handlers.onBusy?.(false);

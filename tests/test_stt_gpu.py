@@ -3,7 +3,7 @@ import time
 
 import numpy as np
 
-from sanae.stt import GpuWhisper, SpeechToText
+from annie_core.stt import GpuWhisper, SpeechToText
 
 
 class FakeModel:
@@ -82,7 +82,7 @@ def test_release_gpu_is_safe_without_a_gpu():
 
 
 def test_whisper_hears_with_the_chat_going_on():
-    from sanae.conversation import Conversation
+    from annie_core.conversation import Conversation
 
     t = [1000.0]
     conv = Conversation(clock=lambda: t[0])

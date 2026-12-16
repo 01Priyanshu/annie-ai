@@ -3,9 +3,9 @@ import time
 
 from fastapi.testclient import TestClient
 
-from sanae import devices_api
-from sanae.devices import Devices
-from test_sanae import api_client
+from annie_core import devices_api
+from annie_core.devices import Devices
+from test_annie import api_client
 
 REMOTE = ("100.98.93.26", 50000)
 TS = "https://max.tail1234.ts.net"
@@ -16,7 +16,7 @@ def setup(tmp_path, monkeypatch, ok=True):
     rt.devices = Devices(tmp_path / "devices.json")
     rt.token_file = str(tmp_path / "phone_token.txt")
     monkeypatch.setattr(devices_api, "hello_check", lambda name, code: ok)
-    monkeypatch.setenv("SANAE_LAB", "1")
+    monkeypatch.setenv("ANNIE_LAB", "1")
     far = TestClient(client.app, client=REMOTE, base_url=TS)
     return client, rt, far
 
@@ -45,14 +45,14 @@ def test_a_new_device_gets_its_own_key_after_approval(tmp_path, monkeypatch):
     assert far.get(f"/api/devices/request/{asked['id']}", params={"secret": "x" * 24}).json() == {"status": "unknown"}
     assert wait(lambda: rt.devices.list())
     got = far.get(f"/api/devices/request/{asked['id']}", params={"secret": "s" * 24})
-    assert got.json()["status"] == "approved" and "sanae_device" in got.headers["set-cookie"]
+    assert got.json()["status"] == "approved" and "annie_device" in got.headers["set-cookie"]
     assert "HttpOnly" in got.headers["set-cookie"] and "samesite=strict" in got.headers["set-cookie"].lower()
     key = got.json()["token"]
     again = far.get(f"/api/devices/request/{asked['id']}", params={"secret": "s" * 24}).json()
     assert "token" not in again                                      # collected once
     assert far.get("/api/state", headers={"Authorization": f"Bearer {key}"}).status_code == 200
-    # the browser's cookie: reads work, writes need Sanae's own page as the origin
-    jar = {"sanae_device": key}
+    # the browser's cookie: reads work, writes need Annie's own page as the origin
+    jar = {"annie_device": key}
     browser = TestClient(client.app, client=REMOTE, base_url=TS, cookies=jar)
     assert browser.get("/api/state").status_code == 200
     host = TS.split("//")[1]
@@ -90,8 +90,8 @@ def test_removing_the_phone_makes_a_new_qr_token(tmp_path, monkeypatch):
     assert far.get("/api/state", headers={"Authorization": f"Bearer {old}"}).status_code == 401
 
 
-def test_the_client_finds_the_sanae_laptop_on_tailscale():
-    from sanae.client import pick_peer
+def test_the_client_finds_the_annie_laptop_on_tailscale():
+    from annie_core.client import pick_peer
 
     status = {"Peer": {"a": {"HostName": "laptop-ss0a558l", "DNSName": "laptop-ss0a558l.tail1234.ts.net."},
                        "b": {"HostName": "Max", "DNSName": "max.tail1234.ts.net."}}}
@@ -100,7 +100,7 @@ def test_the_client_finds_the_sanae_laptop_on_tailscale():
 
 
 def test_a_tunnel_on_this_laptop_is_not_this_laptop():
-    from sanae import remote
+    from annie_core import remote
 
     h = {"host": "127.0.0.1:8765"}
     assert remote.is_local("127.0.0.1", h, 50001, 8765, peer=lambda c, s: "msedge.exe")

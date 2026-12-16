@@ -1,9 +1,9 @@
 import datetime as dt
 import random
 
-from sanae.bucket import Bucket
-from sanae.drawings import Drawings
-from sanae.memory import MemoryStore
+from annie_core.bucket import Bucket
+from annie_core.drawings import Drawings
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 
@@ -19,7 +19,7 @@ def test_routes_and_list():
         ("add_to_bucket_list", {"what": "watching the sunrise from a hill"})
     assert b.route("what's on our bucket list?") == ("bucket_list", {})
     assert b.route("take skydiving off the bucket list") == ("drop_from_bucket_list", {"what": "skydiving"})
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     tools = {"list_todos": 1, "add_todo": 1, "check_todo": 1, "clear_todos": 1, "list_activities": 1, "add_activity": 1,
              "drop_activity": 1}

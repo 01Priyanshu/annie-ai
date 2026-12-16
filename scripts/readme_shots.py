@@ -4,7 +4,7 @@
 
 The dashboard is the real API and the real page in a headless browser, on a temp database filled with
 made-up demo data. No language model is called. Avatar images are headless renders of the built page
-(the VRM has to exist: dashboard/dist/avatar/sanae.vrm); phone and watch images are the app tests'
+(the VRM has to exist: dashboard/dist/avatar/annie.vrm); phone and watch images are the app tests'
 snapshots from android/.
 """
 from __future__ import annotations
@@ -20,23 +20,23 @@ import threading
 import time
 from pathlib import Path
 
-os.environ["SANAE_LAB"] = "1"                 # the real database is refused from here on
+os.environ["ANNIE_LAB"] = "1"                 # the real database is refused from here on
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from sanae.config import load_config  # noqa: E402
-from sanae.events import ApprovalBroker, EventBus  # noqa: E402
-from sanae.main import build, static_info  # noqa: E402
-from sanae.server import Runtime, serve  # noqa: E402
+from annie_core.config import load_config  # noqa: E402
+from annie_core.events import ApprovalBroker, EventBus  # noqa: E402
+from annie_core.main import build, static_info  # noqa: E402
+from annie_core.server import Runtime, serve  # noqa: E402
 
 OUT = ROOT / "docs" / "images"
 DIST = ROOT / "dashboard" / "dist"
 PORT = 8791
-PHONE = ROOT / "android/app/src/test/snapshots/images/com.manaskhare.sanae_"
-WATCH = ROOT / "android/wear/src/test/snapshots/images/com.manaskhare.sanae.watch_ScreensTest_"
+PHONE = ROOT / "android/app/src/test/snapshots/images/com.manaskhare.annie_"
+WATCH = ROOT / "android/wear/src/test/snapshots/images/com.manaskhare.annie.watch_ScreensTest_"
 
 
 def seed(ctx, store):
@@ -79,7 +79,7 @@ def seed(ctx, store):
 
 def dashboard():
     cfg = load_config()
-    tmp = Path(tempfile.mkdtemp(prefix="sanae-shots-"))
+    tmp = Path(tempfile.mkdtemp(prefix="annie-shots-"))
     cfg["assistant"] = {**dict(cfg.assistant), "user_name": "Alex"}
     cfg["memory"] = {"enabled": True, "db": str(tmp / "memory.db")}
     cfg["course"] = {"folders": [str(tmp / "course")], "include_lecture_notes": False, "index": str(tmp / "course.db")}
@@ -92,11 +92,11 @@ def dashboard():
     approvals = ApprovalBroker(bus)
     ctx, _llm, _agent = build(cfg, lambda prompt: False, lambda *a: None, bus=bus, approvals=approvals)
     store = ctx.memory
-    from sanae.diary import Diary
-    from sanae.friend import FriendMemory
+    from annie_core.diary import Diary
+    from annie_core.friend import FriendMemory
     ctx.friend, ctx.diary = FriendMemory(store), Diary(store)
     seed(ctx, store)
-    info = static_info(cfg, "Hey Sanae", "voice")
+    info = static_info(cfg, "Hey Annie", "voice")
     server = serve(Runtime(ctx, bus, approvals, lambda text, source="dashboard": "", info), "127.0.0.1", PORT)
     time.sleep(2)
     bus.publish("stage", {"stage": "idle"})
@@ -135,23 +135,23 @@ def avatar():
         page = browser.new_page(viewport={"width": 400, "height": 420}, device_scale_factor=2)
         page.route_web_socket("**/api/ws**", lambda ws: ws.send(hello))
         page.goto(f"http://127.0.0.1:{server.server_address[1]}/avatar.html?standalone=1&cursor=0"
-                  "&frame=upper&scale=1&bubble=0&model=avatar%2Fsanae.vrm")
-        page.wait_for_function("() => window.sanaeAvatar && window.sanaeAvatar.state().loaded", timeout=90000)
+                  "&frame=upper&scale=1&bubble=0&model=avatar%2Fannie.vrm")
+        page.wait_for_function("() => window.annieAvatar && window.annieAvatar.state().loaded", timeout=90000)
         page.wait_for_timeout(2000)
         for name, when in looks.items():
-            page.evaluate(f"() => window.sanaeAvatar.season('{when}')")
-            page.evaluate("() => window.sanaeAvatar.look(0, 0)")
+            page.evaluate(f"() => window.annieAvatar.season('{when}')")
+            page.evaluate("() => window.annieAvatar.look(0, 0)")
             page.wait_for_timeout(2500)
-            page.evaluate("() => window.sanaeAvatar.morph('EYE_Close', 0)")
+            page.evaluate("() => window.annieAvatar.morph('EYE_Close', 0)")
             page.wait_for_timeout(150)
             path = OUT / f"_{name}.png"
             page.screenshot(path=str(path), omit_background=True)
             shots[name] = path
-            page.evaluate("() => window.sanaeAvatar.morph(null)")
+            page.evaluate("() => window.annieAvatar.morph(null)")
         browser.close()
     server.shutdown()
     hero = Image.open(shots["hero"]).convert("RGBA")
-    hero.crop(hero.getbbox()).save(OUT / "sanae.png", optimize=True)
+    hero.crop(hero.getbbox()).save(OUT / "annie_core.png", optimize=True)
     strip([shots[k] for k in ("halloween", "christmas", "spring", "autumn", "late_night")], OUT / "seasons.png", 300)
     for path in shots.values():
         path.unlink()
@@ -169,7 +169,7 @@ def strip(paths: list, out: Path, height: int, gap: int = 16, background=None):
 
 
 def apps():
-    strip([f"{PHONE}{n}.png" for n in ("ScreensTest_sanae_chat", "ScreensTest_today_screen", "UsScreensTest_us_home",
+    strip([f"{PHONE}{n}.png" for n in ("ScreensTest_annie_chat", "ScreensTest_today_screen", "UsScreensTest_us_home",
                                        "UsScreensTest_notebook", "UsScreensTest_cooking")], OUT / "phone.png", 760)
     strip([f"{WATCH}{n}.png" for n in ("idle", "listening", "answered", "approval")], OUT / "watch.png", 280)
 

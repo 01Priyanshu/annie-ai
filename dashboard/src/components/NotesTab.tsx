@@ -159,7 +159,7 @@ function LiveTranscript() {
   );
 }
 
-/** Course documents: add a file (it's saved to the course folder) and have Sanae write notes for it. */
+/** Course documents: add a file (it's saved to the course folder) and have Annie write notes for it. */
 function Documents({ revision }: { revision: number }) {
   const [info, setInfo] = useState<DocsInfo | null>(null);
   const [showFiles, setShowFiles] = useState(false);
@@ -170,7 +170,7 @@ function Documents({ revision }: { revision: number }) {
 
   const load = () => api.documents().then(setInfo).catch(() => setInfo(null));
   useEffect(() => { load(); }, [revision]);
-  useEffect(() => {                           // follow progress while Sanae is working through files
+  useEffect(() => {                           // follow progress while Annie is working through files
     if (!info?.status.active) return;
     const t = window.setInterval(load, 2500);
     return () => window.clearInterval(t);

@@ -1,7 +1,7 @@
 """Slow, valid inference must not cause automatic reloads when stability is requested."""
 import pytest
 
-from sanae import llm
+from annie_core import llm
 
 
 @pytest.mark.parametrize("reload_slow,yielding", [(False, False), (True, True)])

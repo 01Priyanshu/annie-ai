@@ -12,10 +12,10 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import sounddevice as sd
 
-from sanae.audio import FRAME, Microphone
-from sanae.config import load_config
-from sanae.stt import SpeechToText
-from sanae.wakeword import SherpaKeywordDetector, hearing_test_settings
+from annie_core.audio import FRAME, Microphone
+from annie_core.config import load_config
+from annie_core.stt import SpeechToText
+from annie_core.wakeword import SherpaKeywordDetector, hearing_test_settings
 
 
 def capture(mic, seconds, instruction):
@@ -92,7 +92,7 @@ def main():
         else:
             keywords.write_bytes(original)
     try:
-        from sanae.voiceid import VoiceID
+        from annie_core.voiceid import VoiceID
         v = cfg.get("voice_id", {}) or {}
         vid = VoiceID(v.get("model", "models/voiceid/eres2net_en_voxceleb.onnx"),
                       v.get("profile", "data/voice_profile.npy"), v.get("threshold", 0.42))

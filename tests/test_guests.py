@@ -3,12 +3,12 @@ import datetime as dt
 
 import pytest
 
-from sanae.guests import Guests, split
-from sanae.llm import ChatReply
-from sanae.memory import MemoryStore
-from sanae.persona import Persona
+from annie_core.guests import Guests, split
+from annie_core.llm import ChatReply
+from annie_core.memory import MemoryStore
+from annie_core.persona import Persona
 from tests.test_journal import Embed
-from tests.test_sanae import FakeLLM, make_agent, make_registry
+from tests.test_annie import FakeLLM, make_agent, make_registry
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -26,7 +26,7 @@ def test_split(text, expected):
 
 
 def make_guests(people=None):
-    return Guests(MemoryStore(":memory:", Embed()), people or {}, "Alex", "Sanae")
+    return Guests(MemoryStore(":memory:", Embed()), people or {}, "Alex", "Annie")
 
 
 def test_note_for_someone_new_and_known():

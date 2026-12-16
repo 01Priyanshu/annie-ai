@@ -1,4 +1,4 @@
-/** Using Sanae from another device (the old laptop): is this page on the laptop that runs her,
+/** Using Annie from another device (the old laptop): is this page on the laptop that runs her,
  *  and push-to-talk that records here and plays her reply here. */
 let remote = false;
 export const isRemote = () => remote;
@@ -67,4 +67,4 @@ export async function talk(): Promise<string | null> {
 }
 
 // the desktop client's hotkey calls this
-(window as unknown as { sanaeTalk: () => Promise<unknown> }).sanaeTalk = () => talk().catch(() => null);
+(window as unknown as { annieTalk: () => Promise<unknown> }).annieTalk = () => talk().catch(() => null);

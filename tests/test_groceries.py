@@ -4,11 +4,11 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from sanae import us_api
-from sanae.groceries import Groceries, key, section_for, split_items
-from sanae.memory import MemoryStore
-from sanae.tools import us as us_tools
-from sanae.tools.registry import ToolRegistry
+from annie_core import us_api
+from annie_core.groceries import Groceries, key, section_for, split_items
+from annie_core.memory import MemoryStore
+from annie_core.tools import us as us_tools
+from annie_core.tools.registry import ToolRegistry
 from tests.test_journal import Clock, Embed
 
 SAT = dt.datetime(2026, 10, 31, 14, 0)
@@ -103,7 +103,7 @@ def test_routes_and_the_todo_list_lets_go():
     assert g.route("got the milk") is None                                  # not shopping right now
     assert g.route("I'm out of ideas for my essay") is None and g.route("we're running out of time") is None
     assert g.route("we're almost out of toilet paper") == ("add_groceries", {"items": "toilet paper"})
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     todo = {"list_todos": 1, "add_todo": 1, "check_todo": 1, "clear_todos": 1}
     for said in ("what's on my grocery list?", "take the milk off the shopping list", "clear the grocery list"):
@@ -145,7 +145,7 @@ def test_api_for_the_phone():
 
 
 def test_going_off_nudge():
-    from sanae.recipes import RecipeBox
+    from annie_core.recipes import RecipeBox
 
     box = RecipeBox.__new__(RecipeBox)
     box.all = lambda: [{"title": "Banana pancakes", "ingredients": ["2 ripe bananas", "1 cup flour"]}]

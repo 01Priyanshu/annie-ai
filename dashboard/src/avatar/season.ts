@@ -7,7 +7,7 @@
  *   11 PM-5 AM  hair up in a bun (getting comfy)          midnight-5 AM  sleepy, heavy-lidded eyes
  *
  * The extras are small three.js meshes on the head bone (no new model needed) and the
- * headphone rings are recoloured (the "Sanae_Headphones_accent" material from lookalike.py).
+ * headphone rings are recoloured (the "Annie_Headphones_accent" material from lookalike.py).
  * URL: ?season=0 turns it off; ?date=2026-10-31T23:30 pretends it's that time (for checks).
  */
 import * as THREE from "three";

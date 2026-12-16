@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from sanae import gpuguard
+from annie_core import gpuguard
 
 
 class ProcessError(Exception):
@@ -33,7 +33,7 @@ class Process:
         return self.info["name"]
 
 
-@pytest.mark.parametrize("module", ["annie.app", "annie.avatar", "sanae.app", "sanae.avatar"])
+@pytest.mark.parametrize("module", ["annie.app", "annie.avatar", "annie_core.app", "annie_core.avatar"])
 def test_detached_renderer_excluded_but_other_webviews_still_count(module, tmp_path, monkeypatch):
     root = Path(gpuguard.__file__).resolve().parent.parent
     launcher = Process(2)

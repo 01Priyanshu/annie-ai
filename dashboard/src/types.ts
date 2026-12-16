@@ -1,4 +1,4 @@
-export type SanaeEvent = {
+export type AnnieEvent = {
   id: number;
   ts: number; // seconds since epoch
   kind: string;
@@ -9,7 +9,7 @@ export type ToolUse = { tool: string; args?: Record<string, unknown>; result?: s
 
 export type Message = {
   key: string;
-  role: "you" | "sanae";
+  role: "you" | "annie";
   text: string;
   ts: number;
   source?: string; // voice | dashboard | keyboard
@@ -51,7 +51,7 @@ export type Services = {
   memory?: boolean;
 };
 
-export type SanaeState = {
+export type AnnieState = {
   name?: string;
   user?: string;
   wake_phrase?: string;

@@ -1,21 +1,21 @@
 """Action requests pick their tool with the plain prompt; routes found by the 2026-12-09 eval."""
-from sanae.agent import REQUEST, direct_route
-from sanae.llm import ChatReply, ToolCall
-from sanae.persona import Persona
-from test_sanae import FakeLLM, make_agent, make_registry
+from annie_core.agent import REQUEST, direct_route
+from annie_core.llm import ChatReply, ToolCall
+from annie_core.persona import Persona
+from test_annie import FakeLLM, make_agent, make_registry
 
 
 def persona_agent(tmp_path, replies):
     llm = FakeLLM(replies)
     agent = make_agent(make_registry(tmp_path), llm)
-    agent.persona = Persona(name="Sanae", character="You are {name}, a cheerful friend.", style="")
+    agent.persona = Persona(name="Annie", character="You are {name}, a cheerful friend.", style="")
     agent.in_character = False
     return agent, llm
 
 
 def test_request_words():
     for s in ["open spotify", "can you close chrome", "what's on my calendar tomorrow", "what reminders do i have",
-              "skip this song", "who won the last formula one race", "hey sanae, take a screenshot"]:
+              "skip this song", "who won the last formula one race", "hey annie, take a screenshot"]:
         assert REQUEST.search(s), s
     for s in ["hey", "i failed my quiz", "you're cute", "what's 17 times 23", "how was your day", "i'm so tired"]:
         assert not REQUEST.search(s), s
@@ -61,7 +61,7 @@ def test_weather_elsewhere_is_not_home():
 
 
 def test_vault_kind_word_alone_doesnt_match():
-    from sanae.vault import best_item
+    from annie_core.vault import best_item
 
     items = [{"id": "1", "label": "My Laptop Pin"}, {"id": "2", "label": "Wifi password"}]
     assert best_item({"netflix", "pin"}, items)[0] is None

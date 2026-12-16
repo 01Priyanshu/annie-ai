@@ -1,6 +1,6 @@
 import numpy as np
 
-from sanae.avatar.outfit import nearest, refit, snug
+from annie_core.avatar.outfit import nearest, refit, snug
 
 
 def test_nearest_finds_closest_points():

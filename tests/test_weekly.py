@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.journal import Journal
-from sanae.memory import MemoryStore
-from sanae.together import Together
-from sanae.weekly import Weekly
+from annie_core.journal import Journal
+from annie_core.memory import MemoryStore
+from annie_core.together import Together
+from annie_core.weekly import Weekly
 
 
 class Embed:

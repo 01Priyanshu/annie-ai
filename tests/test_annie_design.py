@@ -33,7 +33,7 @@ def test_bad_download_cannot_be_saved_as_a_character(tmp_path, monkeypatch):
 
 
 def test_startup_and_public_instructions_use_annie():
-    for name in ["README.md", "ANNIE.md", "sanae/app/starting.html"]:
+    for name in ["README.md", "ANNIE.md", "annie_core/app/starting.html"]:
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "Annie" in text
         assert "Sanae" not in text

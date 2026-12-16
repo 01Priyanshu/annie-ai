@@ -3,10 +3,10 @@ import datetime as dt
 import json
 from types import SimpleNamespace
 
-from sanae.cooking import Cooking
-from sanae.groceries import Groceries
-from sanae.meals import Meals
-from sanae.memory import MemoryStore
+from annie_core.cooking import Cooking
+from annie_core.groceries import Groceries
+from annie_core.meals import Meals
+from annie_core.memory import MemoryStore
 from tests.test_cooking import RECIPE
 from tests.test_journal import Clock, Embed
 
@@ -75,8 +75,8 @@ def test_plan_after_8pm_starts_tomorrow_and_no_box():
 
 
 def test_shopping_names_and_day_ask():
-    from sanae.briefing import DAY_ASK
-    from sanae.meals import shopping_name
+    from annie_core.briefing import DAY_ASK
+    from annie_core.meals import shopping_name
 
     assert [shopping_name(x) for x in ("1/4 cup Parmesan", "Salt and pepper to taste", "1/2 tsp paprika", "2 cloves garlic, minced",
                                        "1 can (400 g) chopped tomatoes", "1 1/2 cups cooked rice", "olive oil")] == \

@@ -2,10 +2,10 @@ import datetime as dt
 import random
 from types import SimpleNamespace
 
-from sanae.asks import Asks
-from sanae.drawings import Drawings
-from sanae.initiative import Moment
-from sanae.memory import MemoryStore
+from annie_core.asks import Asks
+from annie_core.drawings import Drawings
+from annie_core.initiative import Moment
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 

@@ -2,7 +2,7 @@ import datetime as dt
 import sqlite3
 from types import SimpleNamespace as NS
 
-from sanae import securityscan as S
+from annie_core import securityscan as S
 
 
 def test_finds_secrets_kept_by_mistake_without_reading_them_out(tmp_path):
@@ -15,9 +15,9 @@ def test_finds_secrets_kept_by_mistake_without_reading_them_out(tmp_path):
     con.close()
     logs = tmp_path / "logs"
     logs.mkdir()
-    (logs / "sanae.log").write_text("heard: what's the weather\nheard: wifi password is hunter2zz\n", encoding="utf-8")
+    (logs / "annie.log").write_text("heard: what's the weather\nheard: wifi password is hunter2zz\n", encoding="utf-8")
     [f] = S.stored_secrets(db, logs)
-    assert f.level == "fail" and "turns.user (1)" in f.text and "logs/sanae.log (1)" in f.text
+    assert f.level == "fail" and "turns.user (1)" in f.text and "logs/annie.log (1)" in f.text
     assert "8812" not in f.text and "hunter2zz" not in f.text
     assert S.stored_secrets(tmp_path / "none.db", tmp_path / "nologs")[0].level == "ok"
 
@@ -26,7 +26,7 @@ def test_ports_must_stay_on_loopback():
     c = lambda ip, port, st="LISTEN": NS(status=st, laddr=NS(ip=ip, port=port))   # noqa: E731
     assert S.exposure([c("127.0.0.1", 8765), c("127.0.0.1", 11434), c("0.0.0.0", 445)])[0].level == "ok"
     bad = S.exposure([c("0.0.0.0", 11434), c("192.168.1.5", 8765), c("0.0.0.0", 8888, "ESTABLISHED")])
-    assert [f.level for f in bad] == ["fail", "fail"] and "Ollama" in bad[0].text and "Sanae" in bad[1].text
+    assert [f.level for f in bad] == ["fail", "fail"] and "Ollama" in bad[0].text and "Annie" in bad[1].text
 
 
 def test_plain_files_backups_and_token_age(tmp_path):
@@ -59,8 +59,8 @@ def test_weekly_timing_and_only_new_problems_ping_the_phone():
 
 
 def test_dashboard_pages_are_not_cached():
-    from sanae.server import DIST
-    from tests.test_sanae import api_client
+    from annie_core.server import DIST
+    from tests.test_annie import api_client
 
     if not (DIST / "index.html").exists():
         return

@@ -1,6 +1,6 @@
 """League companion (league.py): reactions, the one-a-minute and not-mid-fight rules, the recap."""
-from sanae.league import GameState, LeagueCompanion, LeagueHistory, react, recap
-from test_sanae import memory_store
+from annie_core.league import GameState, LeagueCompanion, LeagueHistory, react, recap
+from test_annie import memory_store
 
 ME = {"summonerName": "Alex", "riotId": "Alex#NA1", "riotIdGameName": "Alex"}
 
@@ -107,7 +107,7 @@ def test_joining_mid_game_and_the_recap():
     c.tick()
     clock["t"] += 100
     c.tick()
-    assert said == []                                   # Sanae started late: no cheering for old kills
+    assert said == []                                   # Annie started late: no cheering for old kills
     end = old + [ev(2, "GameEnd", Result="Win")]
     feed.data = game_data(end, kills=9, deaths=2, assists=14, cs=210, t=1830)
     assert c.tick() is False
@@ -138,8 +138,8 @@ def test_quiet_and_recap_wording():
 def test_history_and_tool():
     from types import SimpleNamespace
 
-    from sanae.tools import fun as fun_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import fun as fun_tools
+    from annie_core.tools.registry import ToolRegistry
 
     h = LeagueHistory(memory_store())
     reg = ToolRegistry(context=SimpleNamespace(league_history=h))

@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from sanae import devloop
-from sanae.projects import Project, Projects, from_title, github_slug
+from annie_core import devloop
+from annie_core.projects import Project, Projects, from_title, github_slug
 
 WINDOWS = sys.platform == "win32"
 
@@ -53,11 +53,11 @@ def test_projects_are_found_matched_and_described(tmp_path):
     front = {"exe": "", "title": ""}
     p = Projects([root], aliases={"chat app": "Chat Room"}, foreground=lambda: (front["exe"], front["title"]), gh="")
     names = [x.name for x in p.all()]
-    assert {"Flock", "resume-builder", "Chat Room", "Sanae"} <= set(names) and "notes" not in names
+    assert {"Flock", "resume-builder", "Chat Room", "Annie"} <= set(names) and "notes" not in names
     assert p.find("flock").name == "Flock"
     assert p.find("resume builder").name == "resume-builder"
     assert p.find("chat app").name == "Chat Room"
-    assert p.find("yourself").name == "Sanae"
+    assert p.find("yourself").name == "Annie"
     assert p.find("banana") is None
     assert "don't see a project called banana" in p.resolve("banana")
     front.update(exe="Code.exe", title="index.js - Flock - Visual Studio Code")
@@ -74,7 +74,7 @@ def test_projects_are_found_matched_and_described(tmp_path):
 
 @pytest.mark.skipif(not WINDOWS, reason="starts a process through cmd")
 def test_she_starts_a_project_and_reads_its_errors(tmp_path, monkeypatch):
-    from sanae import projects as projects_mod
+    from annie_core import projects as projects_mod
 
     monkeypatch.setattr(projects_mod, "LOGS", tmp_path / "logs")
     repo = make_repo(tmp_path / "Flock")
@@ -103,7 +103,7 @@ def test_test_commands_are_detected(tmp_path):
     assert devloop.test_command(js)[-2:] == ["test", "--silent"]
     py = tmp_path / "py"
     (py / "tests").mkdir(parents=True)
-    assert devloop.test_command(py) == [str(devloop.VENV_PY), "-m", "pytest", "-q"]     # no venv: Sanae's
+    assert devloop.test_command(py) == [str(devloop.VENV_PY), "-m", "pytest", "-q"]     # no venv: Annie's
     assert devloop.as_shell(devloop.test_command(py)).replace('"', "").endswith("python.exe -m pytest -q")
     assert devloop.as_shell([r"C:\My Dir\python.exe", "-m", "pytest"]) == '"C:/My Dir/python.exe" -m pytest'
     assert devloop.as_shell(devloop.test_command(js)) == "npm test"
@@ -122,7 +122,7 @@ print(json.dumps({"type": "result", "result": "Added a hello file. Nothing else 
 
 
 @pytest.mark.skipif(not WINDOWS, reason="uses directory junctions and a .bat stand-in for claude")
-@pytest.mark.skipif(bool(os.environ.get("SANAE_SANDBOX")), reason="git push needs msys sh, which can't start at Low integrity")
+@pytest.mark.skipif(bool(os.environ.get("ANNIE_SANDBOX")), reason="git push needs msys sh, which can't start at Low integrity")
 def test_claude_changes_a_project_on_a_branch_then_merge_and_push(tmp_path, monkeypatch):
     monkeypatch.setattr(devloop, "DATA", tmp_path / "data")
     monkeypatch.setattr(devloop, "JOBS_FILE", tmp_path / "data" / "jobs.json")
@@ -144,7 +144,7 @@ def test_claude_changes_a_project_on_a_branch_then_merge_and_push(tmp_path, monk
     loop = devloop.DevLoop(claude=str(bat))
     loop.on_done = lambda job: said.append(job.status)
     job = loop.submit("add a hello file", "Flock", repo)
-    assert job.branch.startswith("sanae/") and job.base == "main"
+    assert job.branch.startswith("annie/") and job.base == "main"
     for _ in range(600):
         if job.status not in ("queued", "working", "testing", "building"):
             break
@@ -161,7 +161,7 @@ def test_claude_changes_a_project_on_a_branch_then_merge_and_push(tmp_path, monk
     assert (repo / "node_modules" / "left-pad" / "index.js").exists()      # the borrowed folder survived cleanup
     assert not job.worktree.exists()
     branches = subprocess.run(["git", "branch"], cwd=repo, capture_output=True, text=True).stdout
-    assert "sanae/" not in branches
+    assert "annie/" not in branches
     loop.push(job.id)
     assert job.pushed
     log = subprocess.run(["git", "log", "--oneline", "main"], cwd=remote, capture_output=True, text=True).stdout
@@ -171,8 +171,8 @@ def test_claude_changes_a_project_on_a_branch_then_merge_and_push(tmp_path, monk
 
 
 def test_code_tools_by_voice(tmp_path, monkeypatch):
-    from sanae.tools import code as code_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import code as code_tools
+    from annie_core.tools.registry import ToolRegistry
 
     monkeypatch.setattr(devloop, "JOBS_FILE", tmp_path / "jobs.json")
     monkeypatch.setattr(devloop, "DATA", tmp_path)
@@ -206,8 +206,8 @@ def test_code_tools_by_voice(tmp_path, monkeypatch):
 
 
 def test_status_mentions_claude_open_in_a_terminal(tmp_path, monkeypatch):
-    from sanae.tools import code as code_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import code as code_tools
+    from annie_core.tools.registry import ToolRegistry
 
     monkeypatch.setattr(devloop, "JOBS_FILE", tmp_path / "jobs.json")
     monkeypatch.setattr(devloop, "DATA", tmp_path)
@@ -228,7 +228,7 @@ def test_status_mentions_claude_open_in_a_terminal(tmp_path, monkeypatch):
 
 
 def test_clear_code_requests_skip_the_model(tmp_path, monkeypatch):
-    from sanae.tools.code import code_route
+    from annie_core.tools.code import code_route
 
     monkeypatch.setattr(devloop, "JOBS_FILE", tmp_path / "jobs.json")
     monkeypatch.setattr(devloop, "DATA", tmp_path)
@@ -244,7 +244,7 @@ def test_clear_code_requests_skip_the_model(tmp_path, monkeypatch):
     assert route("push it to GitHub") == ("push_project", {"project": ""})
     assert route("what changed in Flock this week?") == ("project_status", {"project": "Flock", "what": "commits", "days": 7})
     assert route("what was my last commit in resume builder?")[1] == {"project": "resume-builder", "what": "commits", "days": 0}
-    assert route("any open issues on San-AI?") == ("project_status", {"project": "Sanae", "what": "github", "days": 0})
+    assert route("any open issues on San-AI?") == ("project_status", {"project": "Annie", "what": "github", "days": 0})
     assert route("merge it") is None and route("throw that change away") is None     # nothing waiting
     ctx.dev.submit("fix it", "Flock", tmp_path / "proj" / "Flock")
     assert route("merge it") == ("approve_code_change", {})
@@ -263,8 +263,8 @@ def test_clear_code_requests_skip_the_model(tmp_path, monkeypatch):
 
 
 def test_run_project_asks_before_any_command_that_isnt_the_projects_own(tmp_path, monkeypatch):
-    from sanae.tools import code as code_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import code as code_tools
+    from annie_core.tools.registry import ToolRegistry
 
     repo = make_repo(tmp_path / "proj" / "Flock")
     (repo / "package.json").write_text(json.dumps({"scripts": {"dev": "vite", "test": "vitest"}}))

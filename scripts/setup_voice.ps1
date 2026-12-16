@@ -1,5 +1,5 @@
 # Her expressive voice (tts.engine: qwen) runs in its own venv, .venv-voice: PyTorch with CUDA 12.8
-# (RTX 50 cards need it) + faster-qwen3-tts. Kept apart from .venv so Sanae itself stays light.
+# (RTX 50 cards need it) + faster-qwen3-tts. Kept apart from .venv so Annie itself stays light.
 # Then: .venv-voice\Scripts\python scripts\make_voice.py   (records her acted clips once, ~2 min)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)

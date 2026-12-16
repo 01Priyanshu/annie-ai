@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import type { Approval, SanaeEvent } from "../types";
+import type { Approval, AnnieEvent } from "../types";
 import { clock, toolLabel } from "../format";
 
 export function Approvals({ approvals }: { approvals: Approval[] }) {
@@ -42,7 +42,7 @@ const ICONS: Record<string, string> = {
   approval_request: "⚠", approval_result: "⚖", reminder: "⏰", memory: "✦", notes: "✍", docnotes: "✍",
 };
 
-function describe(e: SanaeEvent): { text: string; tone?: string } | null {
+function describe(e: AnnieEvent): { text: string; tone?: string } | null {
   const d = e.data || {};
   switch (e.kind) {
     case "wake": return { text: "wake word heard", tone: "cyan" };
@@ -64,8 +64,8 @@ function describe(e: SanaeEvent): { text: string; tone?: string } | null {
   return null;
 }
 
-export function Activity({ events }: { events: SanaeEvent[] }) {
-  const rows = events.map((e) => ({ e, d: describe(e) })).filter((r) => r.d) as { e: SanaeEvent; d: { text: string; tone?: string } }[];
+export function Activity({ events }: { events: AnnieEvent[] }) {
+  const rows = events.map((e) => ({ e, d: describe(e) })).filter((r) => r.d) as { e: AnnieEvent; d: { text: string; tone?: string } }[];
   return (
     <section className="activity panel">
       <div className="panel-head">

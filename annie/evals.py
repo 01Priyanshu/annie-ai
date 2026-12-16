@@ -2,7 +2,7 @@
 import logging
 import sys
 
-from sanae.evals import run
+from annie_core.evals import run
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)

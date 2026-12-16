@@ -8,7 +8,7 @@ plugins {
 // Galaxy Watch app: tap to talk, her face, approvals, a Today tile and a complication.
 // It has no network code of its own: everything goes through the phone app (WatchRelay).
 android {
-    namespace = "com.manaskhare.sanae.watch"
+    namespace = "com.manaskhare.annie.watch"
     compileSdk = 35
 
     defaultConfig {

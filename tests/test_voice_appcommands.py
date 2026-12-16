@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from sanae.appcommands import app_open_route
-from sanae.agent import Agent
-from sanae.tools.registry import ToolRegistry
-from sanae.tools import system
-from sanae import wakeword
+from annie_core.appcommands import app_open_route
+from annie_core.agent import Agent
+from annie_core.tools.registry import ToolRegistry
+from annie_core.tools import system
+from annie_core import wakeword
 
 
 @pytest.mark.parametrize("text,origin,expected", [
@@ -40,7 +40,7 @@ def test_configured_app_alias_is_available_to_direct_routing():
     ("Open WhatsApp on my phone", "phone_open_app"),
 ])
 def test_agent_calls_launcher_instead_of_generating_a_promise(monkeypatch, text, expected_tool):
-    monkeypatch.setattr("sanae.agent.current_origin", lambda: "voice")
+    monkeypatch.setattr("annie_core.agent.current_origin", lambda: "voice")
     calls = []
     reg = ToolRegistry(SimpleNamespace(cfg={"apps": {"whatsapp": "whatsapp:"}}))
     for tool_name in ("open_app", "phone_open_app"):
@@ -90,7 +90,7 @@ def test_single_name_has_its_own_keyword_threshold(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("owner", [True, False])
 def test_initial_wake_command_is_gated_before_any_answer_or_action(owner):
-    from sanae.main import converse
+    from annie_core.main import converse
     answered, heard = [], []
     def unexpected_listen():
         pytest.fail("Command mode must not record a follow-up")
@@ -106,7 +106,7 @@ def test_initial_wake_command_is_gated_before_any_answer_or_action(owner):
 
 @pytest.mark.parametrize("phrase", ["Nothing, nothing, avoid.", "Stop talking!", "Cancel"])
 def test_spoken_cancellation_does_not_become_an_app_or_search_request(phrase):
-    from sanae.main import converse
+    from annie_core.main import converse
     calls = []
     count = converse(phrase, lambda text: calls.append(text), lambda: pytest.fail("Unexpected recording"),
                      follow_up=False, accept=lambda: True, accept_first=True)

@@ -3,9 +3,9 @@ import logging
 
 import pytest
 
-from sanae import services
-from sanae.conversation import Conversation
-from sanae.services import Services
+from annie_core import services
+from annie_core.conversation import Conversation
+from annie_core.services import Services
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +16,7 @@ def clean():
 
 
 def test_down_is_logged_once_and_once_when_back(caplog):
-    caplog.set_level(logging.WARNING, logger="sanae.services")
+    caplog.set_level(logging.WARNING, logger="annie_core.services")
     for _ in range(50):
         services.note("ollama", False, "can't connect")
     services.note("ollama", True)
@@ -27,7 +27,7 @@ def test_down_is_logged_once_and_once_when_back(caplog):
 
 
 def test_first_contact_up_is_not_news(caplog):
-    caplog.set_level(logging.WARNING, logger="sanae.services")
+    caplog.set_level(logging.WARNING, logger="annie_core.services")
     services.note("searxng", True)
     assert not caplog.records
 
@@ -68,7 +68,7 @@ def _turn(text):
 
 
 def test_failed_summary_waits_logs_once_and_retries(caplog):
-    caplog.set_level(logging.WARNING, logger="sanae.conversation")
+    caplog.set_level(logging.WARNING, logger="annie_core.conversation")
     now = {"t": 1000.0}
     calls = []
 
@@ -146,10 +146,10 @@ class _Trickle:
 def test_a_trickling_stream_hits_the_deadline(monkeypatch):
     import time
 
-    from sanae.llm import OllamaClient, OllamaError
+    from annie_core.llm import OllamaClient, OllamaError
 
     stream = _Trickle()
-    monkeypatch.setattr("sanae.llm.requests.post", lambda *a, **k: stream)
+    monkeypatch.setattr("annie_core.llm.requests.post", lambda *a, **k: stream)
     llm = OllamaClient("http://x", stream_deadline_s=0.2)
     started = time.monotonic()
     with pytest.raises(OllamaError, match="stuck"):
@@ -163,7 +163,7 @@ def test_a_blocked_read_hits_the_deadline_too(monkeypatch):
     import threading
     import time
 
-    from sanae.llm import OllamaClient, OllamaError
+    from annie_core.llm import OllamaClient, OllamaError
 
     release = threading.Event()
 
@@ -172,7 +172,7 @@ def test_a_blocked_read_hits_the_deadline_too(monkeypatch):
             release.wait(5)
             return iter(())
 
-    monkeypatch.setattr("sanae.llm.requests.post", lambda *a, **k: Stuck())
+    monkeypatch.setattr("annie_core.llm.requests.post", lambda *a, **k: Stuck())
     started = time.monotonic()
     with pytest.raises(OllamaError, match="stuck"):
         OllamaClient("http://x", stream_deadline_s=0.2).chat("m", [], on_text=lambda piece: None)
@@ -185,7 +185,7 @@ def test_canvas_says_how_old_its_copy_is(monkeypatch):
 
     import requests
 
-    from sanae.canvas import CanvasFeed
+    from annie_core.canvas import CanvasFeed
 
     now = {"t": dt.datetime(2026, 10, 29, 12).timestamp()}   # a Thursday
     url = "https://canvas.example/feeds/calendars/user_SECRET.ics"
@@ -197,13 +197,13 @@ def test_canvas_says_how_old_its_copy_is(monkeypatch):
         def raise_for_status(self):
             pass
 
-    monkeypatch.setattr("sanae.canvas.requests.get", lambda *a, **k: Fine())
+    monkeypatch.setattr("annie_core.canvas.requests.get", lambda *a, **k: Fine())
     feed.items()
     assert feed.stale_note() == ""
 
     def down(*a, **k):
         raise requests.ConnectionError(f"can't reach {url}")
-    monkeypatch.setattr("sanae.canvas.requests.get", down)
+    monkeypatch.setattr("annie_core.canvas.requests.get", down)
     now["t"] += 3600
     feed.items()                                              # a recent copy: answers carry no note...
     assert feed.stale_note() == "" and services.is_down("canvas")
@@ -214,7 +214,7 @@ def test_canvas_says_how_old_its_copy_is(monkeypatch):
     assert "copy from Thursday" in feed.stale_note()
     assert "Thursday" in services.snapshot()["canvas"]["why"]  # ...and the dashboard shows it
 
-    monkeypatch.setattr("sanae.canvas.requests.get", lambda *a, **k: Fine())
+    monkeypatch.setattr("annie_core.canvas.requests.get", lambda *a, **k: Fine())
     feed.items()
     assert feed.stale_note() == "" and not services.is_down("canvas")
 
@@ -222,8 +222,8 @@ def test_canvas_says_how_old_its_copy_is(monkeypatch):
 def test_a_stale_copy_is_mentioned_in_the_answer():
     from types import SimpleNamespace
 
-    from sanae.tools import canvas as canvas_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import canvas as canvas_tools
+    from annie_core.tools.registry import ToolRegistry
 
     ctx = SimpleNamespace(cfg={"secrets": {"canvas": {"ics_url": "http://x"}}})
     reg = ToolRegistry(context=ctx)
@@ -239,8 +239,8 @@ class _FakeOllama:
 
     def __init__(self, monkeypatch, loaded=()):
         self.sent, self.unloaded, self.loaded = [], [], dict(loaded)
-        monkeypatch.setattr("sanae.llm.requests.post", self.post)
-        monkeypatch.setattr("sanae.llm.requests.get", self.get)
+        monkeypatch.setattr("annie_core.llm.requests.post", self.post)
+        monkeypatch.setattr("annie_core.llm.requests.get", self.get)
 
     def post(self, url, json, timeout, **kw):
         fake = self
@@ -269,7 +269,7 @@ class _FakeOllama:
 
 
 def _client(free):
-    from sanae.llm import OllamaClient
+    from annie_core.llm import OllamaClient
 
     return OllamaClient("http://x", num_ctx=4096, gpu_layers={"fast": 99}, vram_free=lambda: free["mb"],
                         tight_free_mb=2800, tight_num_ctx=2048)
@@ -298,7 +298,7 @@ def test_tight_vram_loads_gently_and_comes_back_when_free(monkeypatch):
 
 
 def test_each_model_has_its_own_vram_need_and_idle_models_count_as_free(monkeypatch):
-    from sanae.llm import OllamaClient
+    from annie_core.llm import OllamaClient
 
     fake = _FakeOllama(monkeypatch, {"fast": 3100 * 2**20})       # the fast model sits in VRAM
     free = {"mb": 4000}
@@ -352,7 +352,7 @@ def test_slow_prompts_with_free_vram_still_reload(monkeypatch):
 def test_a_normal_stream_still_works(monkeypatch):
     import json
 
-    from sanae.llm import OllamaClient
+    from annie_core.llm import OllamaClient
 
     class Fine(_Trickle):
         def iter_lines(self):
@@ -360,7 +360,7 @@ def test_a_normal_stream_still_works(monkeypatch):
             yield b""
             yield json.dumps({"message": {"content": "there"}, "done": True}).encode()
 
-    monkeypatch.setattr("sanae.llm.requests.post", lambda *a, **k: Fine())
+    monkeypatch.setattr("annie_core.llm.requests.post", lambda *a, **k: Fine())
     pieces = []
     assert OllamaClient("http://x").chat("m", [], on_text=pieces.append).content == "hi there"
     assert pieces == ["hi ", "there"]

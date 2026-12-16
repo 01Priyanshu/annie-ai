@@ -1,11 +1,11 @@
 """Her slow brain (cloudbrain.py): what may leave the laptop, the log, the daily limit."""
 import json
 
-from sanae.cloudbrain import CloudBrain, Redactor
+from annie_core.cloudbrain import CloudBrain, Redactor
 
 
 def test_private_things_stay_private():
-    r = Redactor("Alex", "Sanae", people=lambda: ["Maya"])
+    r = Redactor("Alex", "Annie", people=lambda: ["Maya"])
     text = ("Alex started his new job today and loved it. His doctor changed his medication. "
             "He had dinner with Maya and texted Nina. Call me at +1 480 555 0199 or alex@example.com. "
             "My card ends 4111222233334444. See https://liveten01.com/lease?id=9")

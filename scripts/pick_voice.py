@@ -14,8 +14,8 @@ import numpy as np
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sanae.qwenvoice import read_wav  # noqa: E402
-from sanae.voiceid import VoiceID  # noqa: E402
+from annie_core.qwenvoice import read_wav  # noqa: E402
+from annie_core.voiceid import VoiceID  # noqa: E402
 
 
 def load16(path: Path) -> np.ndarray:

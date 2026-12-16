@@ -3,8 +3,8 @@ from pathlib import Path
 
 import yaml
 
-from sanae.config import apply_persona, merge
-from sanae.persona import load_persona
+from annie_core.config import apply_persona, merge
+from annie_core.persona import load_persona
 
 ROOT = Path(__file__).resolve().parent.parent
 

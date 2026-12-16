@@ -1,12 +1,12 @@
-# Start Sanae automatically when you log in to Windows, in the background with a tray icon.
+# Start Annie automatically when you log in to Windows, in the background with a tray icon.
 # It restarts itself if it ever crashes. Run from the project folder:
 #   powershell -ExecutionPolicy Bypass -File .\install_autostart.ps1              # install + start now
 #   powershell -ExecutionPolicy Bypass -File .\install_autostart.ps1 -Uninstall   # remove
 param([switch]$Uninstall, [switch]$NoStart)
 
 $ErrorActionPreference = "Stop"
-$TaskName = "Sanae voice assistant"
-$OverlayTask = "Sanae overlay"
+$TaskName = "Annie voice assistant"
+$OverlayTask = "Annie overlay"
 $root = $PSScriptRoot
 
 if ($Uninstall) {
@@ -23,7 +23,7 @@ if ($Uninstall) {
 $pythonw = Join-Path $root ".venv\Scripts\pythonw.exe"
 if (-not (Test-Path $pythonw)) { throw "Run setup.ps1 first (no .venv found at $root)." }
 
-$action = New-ScheduledTaskAction -Execute $pythonw -Argument "-m sanae --tray" -WorkingDirectory $root
+$action = New-ScheduledTaskAction -Execute $pythonw -Argument "-m annie --tray" -WorkingDirectory $root
 # A short delay after login gives Ollama (which also starts at login) time to come up
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $trigger.Delay = "PT30S"
@@ -35,15 +35,15 @@ $settings = New-ScheduledTaskSettingsSet `
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
-    -Principal $principal -Description "Sanae: local voice assistant (tray icon; dashboard at http://127.0.0.1:8765)" -Force | Out-Null
-# The desktop overlay: its own small process, so it can start Sanae when Sanae is off
-$overlayAction = New-ScheduledTaskAction -Execute $pythonw -Argument "-m sanae.overlay" -WorkingDirectory $root
+    -Principal $principal -Description "Annie: local voice assistant (tray icon; dashboard at http://127.0.0.1:8765)" -Force | Out-Null
+# The desktop overlay: its own small process, so it can start Annie when Annie is off
+$overlayAction = New-ScheduledTaskAction -Execute $pythonw -Argument "-m annie_core.overlay" -WorkingDirectory $root
 $overlayTrigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $overlayTrigger.Delay = "PT20S"
 Register-ScheduledTask -TaskName $OverlayTask -Action $overlayAction -Trigger $overlayTrigger -Settings $settings `
-    -Principal $principal -Description "Sanae desktop overlay: start/stop, push-to-talk, chats, memories, due today" -Force | Out-Null
+    -Principal $principal -Description "Annie desktop overlay: start/stop, push-to-talk, chats, memories, due today" -Force | Out-Null
 
-Write-Host "Installed: Sanae and its desktop overlay start in the background each time you log in." -ForegroundColor Green
+Write-Host "Installed: Annie and its desktop overlay start in the background each time you log in." -ForegroundColor Green
 Write-Host "  Overlay: drag the pill anywhere. Mic = listen now, chat / memory / due-today panels, power = start/stop."
 Write-Host "  Tray icon (near the clock): open dashboard, pause listening, sleep models, quit."
 Write-Host "  Remove with: powershell -ExecutionPolicy Bypass -File .\install_autostart.ps1 -Uninstall"

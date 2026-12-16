@@ -1,5 +1,5 @@
 """Kokoro v1.0 skips words its lexicon lacks: numbers, times, codes and names are made sayable."""
-from sanae.speakable import ExtraLexicon, number_words, ordinal_words, speakable, to_kokoro
+from annie_core.speakable import ExtraLexicon, number_words, ordinal_words, speakable, to_kokoro
 
 KNOWN = {"your", "next", "class", "is", "at", "due", "friday", "c", "s", "e", "p", "m", "he", "ha",
          "well", "known", "the", "were", "wild", "mhm", "that's", "it", "o'clock", "nine", "manas",
@@ -39,24 +39,24 @@ def test_ipa_to_kokoro_tokens_matches_the_lexicon_style():
 
 def test_extra_lexicon_is_written_and_read_back(tmp_path):
     lex = ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN)
-    assert lex.add("Sanae", "sɑnˈaɪ") and not lex.add("Sanae")    # known now; no espeak call
+    assert lex.add("Annie", "sɑnˈaɪ") and not lex.add("Annie")    # known now; no espeak call
     assert not lex.add("bad word!", "x")
     again = ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN)
-    assert again.words == {"sanae": "s ɑ n ˈ I"} and again.has("SANAE")
+    assert again.words == {"annie": "s ɑ n ˈ I"} and again.has("ANNIE")
 
 
 def test_two_voices_sharing_the_extra_lexicon_dont_drop_each_others_words(tmp_path):
     laptop = ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN)
     phone = ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN)     # loaded before the laptop learned anything
-    laptop.add("Sanae", "sɑnˈaɪ")
+    laptop.add("Annie", "sɑnˈaɪ")
     phone.add("Priya", "pɹˈiːjə")
-    assert set(ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN).words) == {"sanae", "priya"}
+    assert set(ExtraLexicon(tmp_path / "extra.txt", TOKENS, KNOWN).words) == {"annie", "priya"}
 
 
 def test_kokoro_follows_her_emotion_and_the_night_voice():
     import numpy as np
 
-    from sanae.tts import STYLES, KokoroTTS, night_style
+    from annie_core.tts import STYLES, KokoroTTS, night_style
 
     class Engine:
         def __init__(self):
@@ -84,7 +84,7 @@ def test_kokoro_follows_her_emotion_and_the_night_voice():
 
 
 def test_piper_says_hums_instead_of_spelling_them():
-    from sanae.tts import unhum
+    from annie_core.tts import unhum
 
     assert unhum("Mm-hm, okay.") == "uh huh, okay." and unhum("Mhm!") == "uh huh!"
     assert unhum("Mmm, pizza.") == "hmm, pizza." and unhum("mmkay") == "okay"

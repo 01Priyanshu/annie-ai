@@ -3,7 +3,7 @@ rituals, surprises. No model, no mic: fake clocks and in-memory state."""
 import datetime as dt
 import random
 
-from sanae.initiative import Initiative, Moment
+from annie_core.initiative import Initiative, Moment
 
 
 class Clock:
@@ -26,7 +26,7 @@ MON = dt.datetime(2026, 10, 19, 9, 0)
 
 
 def test_goal_offered_then_saved_on_yes_then_logged():
-    from sanae.goals import Goals
+    from annie_core.goals import Goals
 
     clock = Clock(MON)
     g = Goals(None, clock, random.Random(1))
@@ -50,7 +50,7 @@ def test_goal_offered_then_saved_on_yes_then_logged():
 
 
 def test_goal_said_outright_and_tools_words():
-    from sanae.goals import Goals, per_week
+    from annie_core.goals import Goals, per_week
 
     g = Goals(None, Clock(MON), random.Random(1))
     assert "now keeping them" in g.notes("hold me accountable to reading every day")[0]
@@ -61,7 +61,7 @@ def test_goal_said_outright_and_tools_words():
 
 
 def test_goal_evening_check_in_once_a_day_and_sunday_look_back():
-    from sanae.goals import Goals
+    from annie_core.goals import Goals
 
     clock = Clock(MON.replace(hour=19))
     g = Goals(None, clock, random.Random(1))
@@ -117,8 +117,8 @@ def test_parts_observe_even_while_they_are_away():
 def test_wins_noticed_once_and_recalled_when_down():
     from types import SimpleNamespace
 
-    from sanae.goals import Goals
-    from sanae.wins import Wins
+    from annie_core.goals import Goals
+    from annie_core.wins import Wins
 
     clock = Clock(MON.replace(hour=20))
 
@@ -126,11 +126,11 @@ def test_wins_noticed_once_and_recalled_when_down():
         calls = 0
 
         def all(self):
-            return [SimpleNamespace(name="Flock"), SimpleNamespace(name="Sanae")]
+            return [SimpleNamespace(name="Flock"), SimpleNamespace(name="Annie")]
 
         def git(self, p, *args, timeout=30):
             Projects.calls += 1
-            assert p.name == "Flock"                                      # Sanae is skipped
+            assert p.name == "Flock"                                      # Annie is skipped
             return "Fix the login bug\nMerge branch 'x'\nAdd tests"
 
     goals = Goals(None, clock, random.Random(1))
@@ -161,7 +161,7 @@ def test_wins_noticed_once_and_recalled_when_down():
 def test_pushback_once_with_a_reason_then_lets_go():
     from types import SimpleNamespace
 
-    from sanae.pushback import HONEST, Pushback
+    from annie_core.pushback import HONEST, Pushback
 
     clock = Clock(dt.datetime(2026, 10, 20, 1, 30))                       # Tuesday 1:30 AM
     exam = SimpleNamespace(title="Networks midterm", start=dt.datetime(2026, 10, 20, 10, 0), all_day=False)
@@ -186,8 +186,8 @@ def test_pushback_once_with_a_reason_then_lets_go():
 def test_care_from_the_watch_and_meals():
     from types import SimpleNamespace
 
-    from sanae.care import Care
-    from sanae.wins import Wins
+    from annie_core.care import Care
+    from annie_core.wins import Wins
 
     days = {"2026-10-19": SimpleNamespace(day="2026-10-19", sleep_min=290, steps=1200, resting_hr=70)}
     for i in range(1, 22):
@@ -232,7 +232,7 @@ def test_care_from_the_watch_and_meals():
 def test_social_quiet_week_and_birthdays():
     from types import SimpleNamespace
 
-    from sanae.social import Social, birthdays
+    from annie_core.social import Social, birthdays
 
     assert birthdays(["Maya's birthday is October 20", "likes boba"]) == [("Maya", "10-20")]
     facts = [SimpleNamespace(kind="person", text="Maya is Alex's best friend"),
@@ -267,7 +267,7 @@ def test_social_quiet_week_and_birthdays():
 def test_texts_only_while_away_with_caps():
     from types import SimpleNamespace
 
-    from sanae.texts import Texts
+    from annie_core.texts import Texts
 
     clock = Clock(dt.datetime(2026, 10, 19, 9, 30))
     idle = {"s": 5.5 * 3600}                                              # not on the laptop since 4 AM
@@ -303,7 +303,7 @@ def test_thoughts_from_their_words_brought_up_later():
     import json as _json
     from types import SimpleNamespace
 
-    from sanae.thoughts import Thoughts
+    from annie_core.thoughts import Thoughts
 
     clock = Clock(MON.replace(hour=20))
 
@@ -324,7 +324,7 @@ def test_thoughts_from_their_words_brought_up_later():
     store = Store()
     answer = {"about": "the Amazon internship", "thought": "I kept thinking about the Amazon internship: did you decide to apply?"}
     llm = SimpleNamespace(chat=lambda *a, **k: SimpleNamespace(content=_json.dumps(answer)))
-    t = Thoughts(store, clock, llm, "m", "Alex", "Sanae", idle=lambda: 60, rng=random.Random(1))
+    t = Thoughts(store, clock, llm, "m", "Alex", "Annie", idle=lambda: 60, rng=random.Random(1))
     assert t.think_once() is None                                         # first run starts from now
     store.rows += [{"id": i, "ts": "2026-10-19T19:30:00", "user": u, "reply": "mm", "heard": h}
                    for i, (u, h) in enumerate([("I got an email about an Amazon internship", "you"),
@@ -350,8 +350,8 @@ def test_thoughts_from_their_words_brought_up_later():
 def test_her_life_moves_with_the_days_and_music():
     from types import SimpleNamespace
 
-    from sanae.herlife import HerLife
-    from sanae.toolselect import KEYWORDS
+    from annie_core.herlife import HerLife
+    from annie_core.toolselect import KEYWORDS
 
     assert KEYWORDS["goals"].search("what are my goals") and not KEYWORDS["goals"].search("goalkeeper")
 
@@ -373,8 +373,8 @@ def test_her_life_moves_with_the_days_and_music():
 def test_rituals_on_their_days_and_highs_lows_replace_the_check_in():
     from types import SimpleNamespace
 
-    from sanae.goals import Goals
-    from sanae.rituals import Rituals
+    from annie_core.goals import Goals
+    from annie_core.rituals import Rituals
 
     clock = Clock(MON.replace(hour=9))
     goals = Goals(None, clock)
@@ -407,8 +407,8 @@ def test_surprises_milestone_haiku_compliment():
     import json as _json
     from types import SimpleNamespace
 
-    from sanae.memory import MemoryStore
-    from sanae.surprises import Surprises
+    from annie_core.memory import MemoryStore
+    from annie_core.surprises import Surprises
 
     class Embed:
         def embed(self, texts):
@@ -421,7 +421,7 @@ def test_surprises_milestone_haiku_compliment():
     clock = Clock(MON.replace(hour=18))                                   # Oct 19: 30 days later
     rough = {f"2026-10-{d}": {"n": 4, "stressed": 1} for d in (14, 16, 18)}
     store.set("mood:days", _json.dumps(rough))
-    facts = [SimpleNamespace(kind="project", text="builds a voice assistant called Sanae")]
+    facts = [SimpleNamespace(kind="project", text="builds a voice assistant called Annie")]
     week = [SimpleNamespace(text="Alex fought with a networking assignment and stayed up late.")]
     prompts, said = [], []
 
@@ -448,7 +448,7 @@ def test_surprises_milestone_haiku_compliment():
 def test_voice_softer_at_night_and_little_sounds():
     from types import SimpleNamespace
 
-    from sanae.tts import STYLES, Speaker, at_night, with_sound
+    from annie_core.tts import STYLES, Speaker, at_night, with_sound
 
     assert at_night(dt.datetime(2026, 10, 19, 23, 30), ("23:00", "06:00"))
     assert at_night(dt.datetime(2026, 10, 19, 2, 0), ("23:00", "06:00"))

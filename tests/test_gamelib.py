@@ -1,7 +1,7 @@
 """The installed game library (gamelib.py): launcher files -> games, running process -> game."""
 import json
 
-from sanae.gamelib import Game, Library, acf_values, epic_games, library_paths, match, steam_games, xbox_games
+from annie_core.gamelib import Game, Library, acf_values, epic_games, library_paths, match, steam_games, xbox_games
 
 VDF = '''"libraryfolders"
 {

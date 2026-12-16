@@ -3,9 +3,9 @@ import json
 
 import numpy as np
 
-from sanae import remote
-from sanae.call import ENDS
-from sanae.livecall import CHUNK, RATE, Endpointer, LiveCall, wav_seconds
+from annie_core import remote
+from annie_core.call import ENDS
+from annie_core.livecall import CHUNK, RATE, Endpointer, LiveCall, wav_seconds
 
 
 def tone(seconds, amp=6000, f=220):
@@ -134,9 +134,9 @@ def test_wav_seconds():
 def test_the_live_endpoint(monkeypatch):
     from types import SimpleNamespace
 
-    from test_sanae import api_client
+    from test_annie import api_client
 
-    import sanae.tts as tts
+    import annie_core.tts as tts
 
     monkeypatch.setattr(tts, "make_voice", lambda cfg: SimpleNamespace(
         synthesize=lambda text: (np.zeros(2205, np.float32), 22050)))
@@ -210,7 +210,7 @@ def test_talking_over_her_trims_what_she_remembers():
 
 
 def test_conversation_cut_last():
-    from sanae.conversation import Conversation
+    from annie_core.conversation import Conversation
 
     c = Conversation()
     c.add([{"role": "user", "content": "talk to animals"},

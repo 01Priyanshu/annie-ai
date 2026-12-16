@@ -2,10 +2,10 @@
 import datetime as dt
 import tempfile
 
-from sanae.aims import Aims
-from sanae.cloudbrain import CloudBrain
-from sanae.goals import Goals
-from sanae.memory import MemoryStore
+from annie_core.aims import Aims
+from annie_core.cloudbrain import CloudBrain
+from annie_core.goals import Goals
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 ANSWER = {"aims": [{"aim": "Help the user settle into the new job", "why": "The user started work on Tuesday and was anxious.",
@@ -23,7 +23,7 @@ def make(at=dt.datetime(2026, 11, 2, 9, 0)):          # a Monday
         return ANSWER
 
     clock = Clock(at)
-    brain = CloudBrain({"cloud": True}, "Alex", "Sanae", run=run, clock=clock, folder=tempfile.mkdtemp())
+    brain = CloudBrain({"cloud": True}, "Alex", "Annie", run=run, clock=clock, folder=tempfile.mkdtemp())
     goals = Goals(store)
     goals.add("go to the gym", 3)
     a = Aims(store, clock=clock, brain=brain, user="Alex", goals=goals)
@@ -81,7 +81,7 @@ def test_quiet_week_and_late_in_the_week():
 
 
 def test_their_own_words_beat_her_diary():
-    from sanae.journal import Journal
+    from annie_core.journal import Journal
 
     a, store, sent, clock = make()
     j = Journal(store, clock=lambda: dt.datetime(2026, 10, 27, 21, 0).timestamp())

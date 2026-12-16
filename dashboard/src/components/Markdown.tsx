@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Tiny Markdown renderer for Sanae's notes: headings, bullets, **bold**, *italic*.
+/** Tiny Markdown renderer for Annie's notes: headings, bullets, **bold**, *italic*.
  * Builds React elements (no innerHTML), so transcript text can never inject markup. */
 function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];

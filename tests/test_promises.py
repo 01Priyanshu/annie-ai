@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.memory import MemoryStore
-from sanae.promises import Promises, due_from
-from sanae.reminders import Reminders
+from annie_core.memory import MemoryStore
+from annie_core.promises import Promises, due_from
+from annie_core.reminders import Reminders
 
 
 class Embed:

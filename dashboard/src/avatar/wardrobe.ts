@@ -19,7 +19,7 @@ const LABEL: Record<string, string> = {
   "outfit:varsity": "Varsity jacket",
 };
 // the clothes she was built with (outfit "varsity"): parts of her body mesh, by material
-const BUILT_IN = /^Sanae_(Jacket|Skirt)/;
+const BUILT_IN = /^Annie_(Jacket|Skirt)/;
 
 const nice = (kind: Kind, name: string) =>
   LABEL[`${kind}:${name}`] ?? name.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());

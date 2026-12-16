@@ -3,13 +3,13 @@ import datetime as dt
 import json
 from types import SimpleNamespace
 
-from sanae.cooking import Cooking
-from sanae.dailyphoto import DailyPhoto
-from sanae.gooddays import GoodDays
-from sanae.memory import MemoryStore
-from sanae.playlist import Playlist
-from sanae.watching import Watching
-from sanae.wrapped import Wrapped, month_range
+from annie_core.cooking import Cooking
+from annie_core.dailyphoto import DailyPhoto
+from annie_core.gooddays import GoodDays
+from annie_core.memory import MemoryStore
+from annie_core.playlist import Playlist
+from annie_core.watching import Watching
+from annie_core.wrapped import Wrapped, month_range
 from tests.test_journal import Clock, Embed
 
 
@@ -79,7 +79,7 @@ def test_october_wrapped():
     assert photos["done"] == 11 and photos["best"] == 11                 # the free skip doesn't break the streak
     assert best["day"] == "Monday, October 12" and best["text"] == "Alex aced the networks quiz and we celebrated with ramen."
     assert "Most-played song: Espresso (on 4 days)" in prompts[0] and "Sent 11 daily photos, best streak 11 days" in prompts[0]
-    assert ("nudge", {"kind": "wrapped", "text": "🎁 Your October, wrapped by Sanae. Us → Your month"}) in published
+    assert ("nudge", {"kind": "wrapped", "text": "🎁 Your October, wrapped by Annie. Us → Your month"}) in published
     w.tick()                                                             # once a month
     assert len(w.status()["months"]) == 1 and len(prompts) == 1
     assert w.spoken().startswith("Your October, wrapped: we talked on 31 of 31 days, 10 good days, Espresso was on repeat")

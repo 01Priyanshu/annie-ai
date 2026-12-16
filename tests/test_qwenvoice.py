@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.qwenvoice import SR, QwenVoice, split_laughs, stretch, words
-from sanae.speech import SentenceSpeaker, first_clause
+from annie_core.qwenvoice import SR, QwenVoice, split_laughs, stretch, words
+from annie_core.speech import SentenceSpeaker, first_clause
 
 
 class FakeProcess:
@@ -53,8 +53,8 @@ def make(tmp_path, allowed=lambda: True, **kw):
     wav(d / "sounds" / "laugh.wav", 0.6)
     (d / "texts.json").write_text(json.dumps({m: f"{m} words" for m in ("neutral", "happy", "sad", "sleepy", "laugh")}))
     proc = FakeProcess(**kw)
-    cfg = {"voice_dir": str(d), "temperature": 0.7, "say_as": {"Sanae": "Sah-nye"}, "cache": True}
-    v = QwenVoice(cfg, fallback=FakePiper(), spellings={"Sanae": "[[ sɑnˈaɪ ]]"}, allowed=allowed, process=proc,
+    cfg = {"voice_dir": str(d), "temperature": 0.7, "say_as": {"Annie": "Sah-nye"}, "cache": True}
+    v = QwenVoice(cfg, fallback=FakePiper(), spellings={"Annie": "[[ sɑnˈaɪ ]]"}, allowed=allowed, process=proc,
                   cache_dir=str(tmp_path / "cache"))
     return v, proc
 
@@ -86,7 +86,7 @@ def test_a_laugh_is_a_recording_not_read_out(tmp_path):
 
 def test_her_name_is_spelled_for_this_voice(tmp_path):
     v, proc = make(tmp_path)
-    v.synthesize("Sanae is here for you.")
+    v.synthesize("Annie is here for you.")
     assert proc.calls[0][0] == "Sah-nye is here for you."
 
 
@@ -163,7 +163,7 @@ def test_sentence_speaker_starts_on_the_first_clause_and_prepares_ahead():
 
 
 def test_speaker_decides_the_little_front_sound_once():
-    from sanae.tts import Speaker
+    from annie_core.tts import Speaker
 
     prepared = []
     sp = Speaker.__new__(Speaker)
@@ -176,8 +176,8 @@ def test_speaker_decides_the_little_front_sound_once():
 
 
 def test_make_voice_picks_the_expressive_voice(tmp_path, monkeypatch):
-    import sanae.qwenvoice as qv
-    from sanae.tts import make_voice
+    import annie_core.qwenvoice as qv
+    from annie_core.tts import make_voice
 
     monkeypatch.setattr(qv, "_PROCESS", FakeProcess())
     v = make_voice({"engine": "qwen", "piper_voice": str(tmp_path / "missing.onnx"),
@@ -186,8 +186,8 @@ def test_make_voice_picks_the_expressive_voice(tmp_path, monkeypatch):
 
 
 def test_the_speaker_builds_the_expressive_voice(tmp_path, monkeypatch):
-    import sanae.qwenvoice as qv
-    from sanae.tts import Speaker
+    import annie_core.qwenvoice as qv
+    from annie_core.tts import Speaker
 
     monkeypatch.setattr(qv, "_PROCESS", FakeProcess())
     sp = Speaker("qwen", cfg_tts={"engine": "qwen", "piper_voice": str(tmp_path / "missing.onnx"),

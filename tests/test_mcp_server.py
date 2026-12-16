@@ -1,10 +1,10 @@
-"""Sanae for Claude Desktop (mcp_server.py): the protocol, and private things staying out."""
+"""Annie for Claude Desktop (mcp_server.py): the protocol, and private things staying out."""
 import datetime as dt
 import io
 import json
 
-from sanae import mcp_server as m
-from sanae.memory import MemoryStore
+from annie_core import mcp_server as m
+from annie_core.memory import MemoryStore
 from tests.test_journal import Embed
 
 NOW = dt.datetime(2026, 10, 29, 12, 0)
@@ -13,7 +13,7 @@ NOW = dt.datetime(2026, 10, 29, 12, 0)
 def make_db(tmp_path):
     path = tmp_path / "sanae.db"
     store = MemoryStore(str(path), Embed())
-    from sanae.journal import Journal
+    from annie_core.journal import Journal
     Journal(store)
     with store.lock:
         x = store.db.execute
@@ -58,17 +58,17 @@ def test_protocol(tmp_path, monkeypatch):
     msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "sanae_recent_chats", "arguments": {"query": "job"}}},
-            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "sanae_add_todo", "arguments": {"text": "milk"}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "annie_recent_chats", "arguments": {"query": "job"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "annie_add_todo", "arguments": {"text": "milk"}}},
             {"jsonrpc": "2.0", "id": 5, "method": "nope"}]
     monkeypatch.setattr(m, "DB", make_db(tmp_path))
-    monkeypatch.setattr(m, "API", "http://127.0.0.1:9")                      # Sanae not running
+    monkeypatch.setattr(m, "API", "http://127.0.0.1:9")                      # Annie not running
     m.serve(io.StringIO("\n".join(json.dumps(x) for x in msgs) + "\n"), out)
     replies = [json.loads(l) for l in out.getvalue().splitlines()]
     assert [r["id"] for r in replies] == [1, 2, 3, 4, 5]                      # the notification got no answer
     assert replies[0]["result"]["protocolVersion"] == "2025-06-18"
     names = [t["name"] for t in replies[1]["result"]["tools"]]
-    assert "sanae_today" in names and "sanae_add_reminder" in names
+    assert "annie_today" in names and "annie_add_reminder" in names
     assert "I started my new job" in replies[2]["result"]["content"][0]["text"]
     assert replies[3]["result"]["isError"] and "isn't running" in replies[3]["result"]["content"][0]["text"]
     assert replies[4]["error"]["code"] == -32601
@@ -80,5 +80,5 @@ def test_install_keeps_the_rest_of_the_config(tmp_path):
     m.install(cfg)
     data = json.loads(cfg.read_text(encoding="utf-8"))
     assert data["preferences"] == {"sidebarMode": "chat"}
-    assert data["mcpServers"]["sanae"]["args"] == ["-m", "sanae.mcp_server"]
-    assert json.loads((tmp_path / "claude_desktop_config.json.before-sanae").read_text(encoding="utf-8")) == {"preferences": {"sidebarMode": "chat"}}
+    assert data["mcpServers"]["annie"]["args"] == ["-m", "annie_core.mcp_server"]
+    assert json.loads((tmp_path / "claude_desktop_config.json.before-annie").read_text(encoding="utf-8")) == {"preferences": {"sidebarMode": "chat"}}

@@ -1,5 +1,5 @@
-"""GPU guard: who else is using the NVIDIA GPU, and Sanae getting off it."""
-from sanae.gpuguard import GpuGuard, Hysteresis, Usage, parse, summarise
+"""GPU guard: who else is using the NVIDIA GPU, and Annie getting off it."""
+from annie_core.gpuguard import GpuGuard, Hysteresis, Usage, parse, summarise
 
 NV = "0x00000000_0x149D471C"
 IGPU = "0x00000000_0x0001318C"
@@ -15,7 +15,7 @@ def test_parse_keeps_one_adapter_and_adds_up_a_process():
     assert parse(samples, NV.lower()) == {10: 70.0}
 
 
-def test_summarise_leaves_out_sanae_ollama_and_the_desktop():
+def test_summarise_leaves_out_annie_ollama_and_the_desktop():
     mem = {1: 3000 * 2**20, 2: 2900 * 2**20, 3: 300 * 2**20, 4: 1800 * 2**20}
     util = {1: 5.0, 2: 90.0, 3: 10.0, 4: 60.0}
     names = {1: "pythonw.exe", 2: "llama-server.exe", 3: "dwm.exe", 4: "VALORANT-Win64-Shipping.exe"}
@@ -49,10 +49,10 @@ def test_guard_calls_back_once_per_flip():
 
 
 def test_llm_runs_on_the_cpu_and_preloads_nothing_while_yielding(monkeypatch):
-    from sanae.llm import OllamaClient
+    from annie_core.llm import OllamaClient
 
     sent = []
-    monkeypatch.setattr("sanae.llm.requests.post", lambda url, json, timeout, **kw: sent.append(json))
+    monkeypatch.setattr("annie_core.llm.requests.post", lambda url, json, timeout, **kw: sent.append(json))
     client = OllamaClient("http://x", num_ctx=8192, gpu_layers={"fast": 99}, tight_num_ctx=2048)
     busy = {"on": True}
     client.yield_gpu = lambda: busy["on"]

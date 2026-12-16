@@ -2,9 +2,9 @@
 import datetime as dt
 import json
 
-from sanae.cloudbrain import CloudBrain
-from sanae.memory import MemoryStore
-from sanae.reflect import Reflection
+from annie_core.cloudbrain import CloudBrain
+from annie_core.memory import MemoryStore
+from annie_core.reflect import Reflection
 from tests.test_journal import Clock, Embed
 
 
@@ -17,9 +17,9 @@ def make(answer, at=dt.datetime(2026, 10, 28, 9, 0)):
         return answer(prompt) if callable(answer) else answer
 
     clock = Clock(at)
-    brain = CloudBrain({"cloud": True}, "Alex", "Sanae", people=lambda: [], run=run, clock=clock,
+    brain = CloudBrain({"cloud": True}, "Alex", "Annie", people=lambda: [], run=run, clock=clock,
                        folder=__import__("tempfile").mkdtemp())
-    return Reflection(store, clock=clock, brain=brain, user="Alex", her="Sanae"), store, sent, clock
+    return Reflection(store, clock=clock, brain=brain, user="Alex", her="Annie"), store, sent, clock
 
 
 def chat(store, day, rows):
@@ -48,7 +48,7 @@ def test_yesterday_becomes_lessons():
     assert r.due_day() == dt.date(2026, 10, 27)
     r.tick()
     prompt = sent[0]
-    assert "[16:11] [she spoke first] Sanae: 21 hours?" in prompt and "the user: I ate mac n cheese" in prompt
+    assert "[16:11] [she spoke first] Annie: 21 hours?" in prompt and "the user: I ate mac n cheese" in prompt
     assert "blood pressure" not in prompt and "doctor" not in prompt          # health: never sent
     assert "Nina" not in prompt and "a friend" in prompt and "Alex" not in prompt
     assert "is someone there" not in prompt                                   # not their voice

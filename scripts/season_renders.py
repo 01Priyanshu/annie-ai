@@ -1,4 +1,4 @@
-"""Render Sanae in each seasonal look (season.ts) to check how they sit: one PNG per look in an
+"""Render Annie in each seasonal look (season.ts) to check how they sit: one PNG per look in an
 output folder. Uses the built avatar page in a headless browser (never the real screen).
 
     npm run build (in dashboard)  then  .venv\\Scripts\\python scripts\\season_renders.py [out_dir]
@@ -24,7 +24,7 @@ LOOKS = {
 }
 
 
-def main(out: Path, model: str = "avatar/sanae.vrm", only: list[str] | None = None):
+def main(out: Path, model: str = "avatar/annie.vrm", only: list[str] | None = None):
     out.mkdir(parents=True, exist_ok=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(DIST))
     handler.log_message = lambda *a: None
@@ -37,19 +37,19 @@ def main(out: Path, model: str = "avatar/sanae.vrm", only: list[str] | None = No
         page.route_web_socket("**/api/ws**", lambda ws: ws.send(hello))
         page.goto(f"http://127.0.0.1:{server.server_address[1]}/avatar.html?standalone=1&cursor=0"
                   f"&frame=upper&scale=1&bubble=0&model={model.replace('/', '%2F')}")
-        page.wait_for_function("() => window.sanaeAvatar && window.sanaeAvatar.state().loaded", timeout=90000)
+        page.wait_for_function("() => window.annieAvatar && window.annieAvatar.state().loaded", timeout=90000)
         page.wait_for_timeout(2000)
         for name, when in LOOKS.items():
             if only and name not in only:
                 continue
-            look = page.evaluate(f"() => window.sanaeAvatar.season('{when}')")
-            page.evaluate("() => window.sanaeAvatar.look(0, 0)")
+            look = page.evaluate(f"() => window.annieAvatar.season('{when}')")
+            page.evaluate("() => window.annieAvatar.look(0, 0)")
             page.wait_for_timeout(2500)
             if "night" not in name and "midnight" not in name:
-                page.evaluate("() => window.sanaeAvatar.morph('EYE_Close', 0)")
+                page.evaluate("() => window.annieAvatar.morph('EYE_Close', 0)")
                 page.wait_for_timeout(100)
             page.screenshot(path=str(out / f"{name}.png"), omit_background=False)
-            page.evaluate("() => window.sanaeAvatar.morph(null)")
+            page.evaluate("() => window.annieAvatar.morph(null)")
             print(name, look)
         browser.close()
     server.shutdown()

@@ -6,28 +6,28 @@ import Hero from "./components/Hero";
 import { Activity, Approvals } from "./components/SidePanels";
 import TopBar from "./components/TopBar";
 import { relative } from "./format";
-import { useSanae } from "./useSanae";
+import { useAnnie } from "./useAnnie";
 
 export default function App() {
-  const sanae = useSanae();
+  const annie = useAnnie();
   const [drawer, setDrawer] = useState<Tab | null>(null);
   const close = useCallback(() => setDrawer(null), []);
-  const next = sanae.state.next_reminder;
-  const hb = sanae.state.heartbeat || {};
+  const next = annie.state.next_reminder;
+  const hb = annie.state.heartbeat || {};
 
   return (
-    <div className={`app mode-${sanae.orbMode}`}>
+    <div className={`app mode-${annie.orbMode}`}>
       <div className="backdrop" aria-hidden />
-      <TopBar state={sanae.state} connected={sanae.connected} stage={sanae.stage} emotion={sanae.emotion} />
+      <TopBar state={annie.state} connected={annie.connected} stage={annie.stage} emotion={annie.emotion} />
 
       <main className="main">
         <div className="center">
-          <Hero mode={sanae.orbMode} emotion={sanae.emotion} level={sanae.level} lastWake={sanae.lastWake} state={sanae.state} messages={sanae.messages} />
-          <Conversation messages={sanae.messages} connected={sanae.connected} userName={sanae.state.user} emotion={sanae.emotion} />
+          <Hero mode={annie.orbMode} emotion={annie.emotion} level={annie.level} lastWake={annie.lastWake} state={annie.state} messages={annie.messages} />
+          <Conversation messages={annie.messages} connected={annie.connected} userName={annie.state.user} emotion={annie.emotion} />
         </div>
         <div className="right">
-          <Approvals approvals={sanae.approvals} />
-          <Activity events={sanae.activity} />
+          <Approvals approvals={annie.approvals} />
+          <Activity events={annie.activity} />
         </div>
       </main>
 
@@ -35,8 +35,8 @@ export default function App() {
         <BarTile icon="◷" tint="butter" label="next reminder" onClick={() => setDrawer("reminders")}
           value={next ? `${next.text} · ${relative(next.due)}` : "none"} />
         <BarTile icon="✦" tint="lavender" label="memory" value="what I know ›" onClick={() => setDrawer("memory")} />
-        <BarTile icon="✎" tint="peach" label="notes" rec={!!sanae.recording} onClick={() => setDrawer("notes")}
-          value={sanae.recording ? `● recording ${sanae.recording}` : "meetings & lectures ›"} />
+        <BarTile icon="✎" tint="peach" label="notes" rec={!!annie.recording} onClick={() => setDrawer("notes")}
+          value={annie.recording ? `● recording ${annie.recording}` : "meetings & lectures ›"} />
         <BarTile icon="✉" tint="butter" label="mail" value="important ›" onClick={() => setDrawer("mail")} />
         <BarTile icon="✓" tint="mint" label="accuracy" value="test results ›" onClick={() => setDrawer("accuracy")} />
         <BarTile icon="⛉" tint="accent" label="privacy" value="your data ›" onClick={() => setDrawer("privacy")} />
@@ -45,7 +45,7 @@ export default function App() {
         <div className="bar-btn static">
           <span className="label">listener</span>
           <span className={`bar-value ${hb.ok === false ? "warn" : ""}`}>
-            {hb.expected ? (hb.ok === false ? "falling behind" : "healthy") : sanae.state.mode === "text" ? "text mode" : "—"}
+            {hb.expected ? (hb.ok === false ? "falling behind" : "healthy") : annie.state.mode === "text" ? "text mode" : "—"}
           </span>
         </div>
         <div className="bar-btn static">
@@ -54,10 +54,10 @@ export default function App() {
         </div>
       </footer>
 
-      {!sanae.connected && (
+      {!annie.connected && (
         <div className="offline-banner">{assistantName()} is asleep. Start her with <code>start_annie.bat</code> (reconnecting by itself)…</div>
       )}
-      <Drawer open={drawer} onClose={close} onTab={setDrawer} revision={sanae.revision} />
+      <Drawer open={drawer} onClose={close} onTab={setDrawer} revision={annie.revision} />
     </div>
   );
 }

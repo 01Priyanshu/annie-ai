@@ -1,8 +1,8 @@
 """Todo list (todos.py): voice tools, the API the phone and its widget use, and phone sync."""
-from sanae.todos import split_items
-from sanae.tools import memory as memory_tools
-from sanae.tools.registry import DECLINED, ToolRegistry
-from test_sanae import api_client
+from annie_core.todos import split_items
+from annie_core.tools import memory as memory_tools
+from annie_core.tools.registry import DECLINED, ToolRegistry
+from test_annie import api_client
 
 
 def test_split_items():
@@ -70,7 +70,7 @@ def test_todo_api_and_phone_sync():
 
 
 def test_clear_todo_requests_skip_the_model():
-    from sanae.todos import todo_route
+    from annie_core.todos import todo_route
 
     assert todo_route("what's on my to do list?") == ("list_todos", {})
     assert todo_route("what do I still need to do?") == ("list_todos", {})

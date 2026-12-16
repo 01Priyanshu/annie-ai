@@ -1,6 +1,6 @@
 import yaml
 
-from sanae import credstore as C
+from annie_core import credstore as C
 
 
 class DictStore:
@@ -17,7 +17,7 @@ class DictStore:
         self.d.pop(n, None)
 
 
-SAMPLE = """# Sanae's private values
+SAMPLE = """# Annie's private values
 canvas:
   ics_url: "https://canvas.example.edu/feeds/calendars/user_AbC123.ics"   # from Canvas
 email:

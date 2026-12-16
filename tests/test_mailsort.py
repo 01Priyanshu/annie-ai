@@ -2,7 +2,7 @@ import datetime as dt
 import json
 from types import SimpleNamespace as NS
 
-from sanae.mailsort import MailSorter
+from annie_core.mailsort import MailSorter
 
 
 def mail(i, sender, address, subject, snippet, important=False, hours_ago=1):
@@ -62,7 +62,7 @@ def test_sorts_new_mail_with_rules_first_and_the_model_for_the_rest():
 
 
 def test_she_answers_important_mail_requests_directly():
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     tools = {"important_mail": None}
     for ask in ("any important emails?", "did I get anything important in my inbox today",
@@ -73,7 +73,7 @@ def test_she_answers_important_mail_requests_directly():
 
 
 def test_the_card_api_and_your_corrections():
-    from test_sanae import api_client
+    from test_annie import api_client
 
     s, sent, clock = make()
     s.sort_new()
@@ -117,8 +117,8 @@ def test_she_learns_a_sender_after_you_correct_her_twice():
 def test_teaching_a_sender_by_voice():
     from types import SimpleNamespace
 
-    from sanae.tools import mail as mail_tools
-    from sanae.tools.registry import ToolRegistry
+    from annie_core.tools import mail as mail_tools
+    from annie_core.tools.registry import ToolRegistry
 
     s, sent, clock = make()
     s.sort_new()
@@ -130,7 +130,7 @@ def test_teaching_a_sender_by_voice():
 
 
 def test_header_comes_first_whatever_order_gmail_sends():
-    from sanae.mail import _assemble, parse
+    from annie_core.mail import _assemble, parse
 
     header = b"From: Prof. Lee <lee@asu.edu>\r\nSubject: Project deadline\r\n\r\n"
     body = b"The project is now due Friday.\r\n"

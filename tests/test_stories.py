@@ -3,8 +3,8 @@ import json
 import random
 from types import SimpleNamespace
 
-from sanae.memory import MemoryStore
-from sanae.stories import Stories
+from annie_core.memory import MemoryStore
+from annie_core.stories import Stories
 from tests.test_journal import Clock, Embed
 
 CHAPTER = " ".join(["Mochi the lighthouse cat yawned and watched the boats come home."] * 18)

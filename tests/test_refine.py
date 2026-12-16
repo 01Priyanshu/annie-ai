@@ -1,7 +1,7 @@
-"""sanae.avatar.refine: the body push (no model file needed)."""
+"""annie_core.avatar.refine: the body push (no model file needed)."""
 import numpy as np
 
-from sanae.avatar import refine
+from annie_core.avatar import refine
 
 
 def test_push_is_radial_and_follows_the_profile():

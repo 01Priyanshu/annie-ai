@@ -2,5 +2,5 @@
 # scrolling lagged without it). The app's own classes are kept whole and names stay readable,
 # so crash reports (CrashLog.kt) still point at real lines.
 -dontobfuscate
--keep class com.manaskhare.sanae.** { *; }
+-keep class com.manaskhare.annie.** { *; }
 -keepattributes SourceFile,LineNumberTable

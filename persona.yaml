@@ -105,7 +105,7 @@ context:
 # "About you" tab. Health, money, passwords, religion, politics and the like are never kept.
 learn: true
 
-# Being a good listener (sanae/support.py, sanae/diary.py)
+# Being a good listener (annie_core/support.py, annie_core/diary.py)
 support:
   venting: true      # notice venting: listen first, no fixes unless asked ("just let me vent" sticks for a while)
   taste: true        # learn from your reactions: shorter / more detail, more / less teasing, fewer questions

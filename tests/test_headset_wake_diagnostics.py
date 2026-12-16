@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 
-from sanae import wakeword
+from annie_core import wakeword
 
 
 def test_comparisons_vary_the_single_name_and_decoder_without_mutating_config():

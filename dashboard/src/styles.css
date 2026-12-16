@@ -1,4 +1,4 @@
-/* Sanae · cozy companion (matches the phone's Sakura look) ----------------------- */
+/* Annie · cozy companion (matches the phone's Sakura look) ----------------------- */
 :root {
   --bg: #150d16;
   --bg-top: #3a2238;
@@ -215,14 +215,14 @@ code { font-family: var(--code); font-size: 0.9em; color: var(--accent); }
 .msg-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .msg-meta { display: flex; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 0 6px; }
-.msg.sanae .msg-meta span:first-child { color: var(--accent); }
+.msg.annie .msg-meta span:first-child { color: var(--accent); }
 .msg-meta .src { color: var(--mint); font-weight: 500; }
 .msg-meta .dim { font-weight: 500; }
 .bubble {
   padding: 11px 16px; border-radius: 22px; line-height: 1.55; font-size: 15px;
   background: rgba(255, 255, 255, 0.075);
 }
-.msg.sanae .bubble { border-bottom-left-radius: 8px; }
+.msg.annie .bubble { border-bottom-left-radius: 8px; }
 .msg.you .bubble {
   background: linear-gradient(135deg, rgba(255, 158, 184, 0.34), rgba(176, 79, 110, 0.34));
   border-bottom-right-radius: 8px;

@@ -1,8 +1,8 @@
 import datetime as dt
 from types import SimpleNamespace
 
-from sanae.memory import MemoryStore
-from sanae.place import Place
+from annie_core.memory import MemoryStore
+from annie_core.place import Place
 from tests.test_journal import Clock, Embed
 
 

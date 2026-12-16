@@ -2,10 +2,10 @@
 import datetime as dt
 from types import SimpleNamespace
 
-from sanae.memory import MemoryStore
-from sanae.playlist import Playlist, song_key, tidy
-from sanae.roommate import Roommate
-from sanae.watching import Watching
+from annie_core.memory import MemoryStore
+from annie_core.playlist import Playlist, song_key, tidy
+from annie_core.roommate import Roommate
+from annie_core.watching import Watching
 from tests.test_journal import Clock, Embed
 
 

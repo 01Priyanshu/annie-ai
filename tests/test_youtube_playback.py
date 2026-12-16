@@ -4,9 +4,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from sanae import mediacommands as media
-from sanae.agent import Agent
-from sanae.tools.registry import ToolRegistry
+from annie_core import mediacommands as media
+from annie_core.agent import Agent
+from annie_core.tools.registry import ToolRegistry
 
 
 @pytest.mark.parametrize("said,expected", [
@@ -50,7 +50,7 @@ def media_context(monkeypatch):
     ctx = NS(cfg={"browser": {"chrome_profile": "Profile 3"}}, web=NS(search=search))
     reg = ToolRegistry(ctx)
     media.register(reg)
-    monkeypatch.setattr("sanae.chromeprofile.open_chrome_profile", lambda cfg, url: launches.append((cfg, url)) or True)
+    monkeypatch.setattr("annie_core.chromeprofile.open_chrome_profile", lambda cfg, url: launches.append((cfg, url)) or True)
     return ctx, reg, queries, launches, results
 
 
@@ -87,7 +87,7 @@ def test_playlist_only_results_do_not_launch_or_claim_playback(media_context, mo
 
 def test_clear_media_request_never_waits_for_language_model(media_context, monkeypatch):
     _, reg, _, _, _ = media_context
-    monkeypatch.setattr("sanae.agent.current_origin", lambda: "voice")
+    monkeypatch.setattr("annie_core.agent.current_origin", lambda: "voice")
     monkeypatch.setattr(media, "chrome_playback", lambda *a: "A full episode")
     class NoModel:
         think = False

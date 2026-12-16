@@ -15,9 +15,9 @@ from unittest.mock import patch
 import requests
 from PIL import Image
 
-from sanae.config import ROOT
-from sanae.avatar import lookalike, outfit
-from sanae.avatar.edition import read_glb, write_glb
+from annie_core.config import ROOT
+from annie_core.avatar import lookalike, outfit
+from annie_core.avatar.edition import read_glb, write_glb
 
 OUT = ROOT / "dashboard" / "public" / "avatar" / "annie.vrm"
 PALETTE = {
@@ -102,7 +102,7 @@ def main() -> None:
         print("Building Annie's chestnut-haired, blue-and-cream character...")
         print(f"Annie avatar ready: {build(args.output)}")
     else:
-        from sanae.avatar import main as open_avatar
+        from annie_core.avatar import main as open_avatar
 
         open_avatar(remaining)
 

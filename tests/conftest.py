@@ -1,7 +1,7 @@
-"""Tests never touch the real database (data/sanae.db): MemoryStore refuses it while SANAE_LAB is set."""
+"""Tests never touch the real database (data/sanae.db): MemoryStore refuses it while ANNIE_LAB is set."""
 import os
 
-os.environ["SANAE_LAB"] = "1"
+os.environ["ANNIE_LAB"] = "1"
 
 
 # The API trusts a request as "the laptop" only with a loopback Host (remote.is_local: DNS rebinding

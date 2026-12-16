@@ -1,4 +1,4 @@
-import type { AboutData, DiaryData, DocsInfo, Fact, SanaeState, NoteDetail, NoteItem, NotesStatus, NotesLive, Pairing, PrivacyCategory, VaultInfo, Reminder, RoutineTask, Todo, EvalData } from "./types";
+import type { AboutData, DiaryData, DocsInfo, Fact, AnnieState, NoteDetail, NoteItem, NotesStatus, NotesLive, Pairing, PrivacyCategory, VaultInfo, Reminder, RoutineTask, Todo, EvalData } from "./types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -24,7 +24,7 @@ export const api = {
   mail: (days = 1, everything = false) => call<{ days: number; mail: MailRow[] }>(`/api/mail/important?days=${days}&everything=${everything}`),
   mailLabel: (id: string, important: boolean) =>
     call<MailRow>(`/api/mail/${encodeURIComponent(id)}/label`, { method: "POST", body: JSON.stringify({ important }) }),
-  state: () => call<SanaeState>("/api/state"),
+  state: () => call<AnnieState>("/api/state"),
   turns: (limit = 40) =>
     call<{ id: number; ts: string; user: string; reply: string; tools: string[] }[]>(`/api/turns?limit=${limit}`),
   command: (text: string) => call<{ reply: string }>("/api/command", { method: "POST", body: JSON.stringify({ text }) }),
@@ -82,7 +82,7 @@ export const api = {
   privacy: () => call<PrivacyCategory[]>("/api/privacy"),
   // The vault: names only; Show opens the laptop's Windows Hello window (the value never comes to this page)
   vault: () => call<VaultInfo>("/api/vault"),
-  // Devices that may use Sanae from elsewhere (laptop only)
+  // Devices that may use Annie from elsewhere (laptop only)
   devices: () => call<{ devices: { id: string; name: string; kind: string; last_seen?: number; legacy?: boolean }[];
     requests: { id: string; name: string; code: string; ip: string; status: string }[] }>("/api/devices"),
   deviceApprove: (id: string) => call<{ ok: boolean }>(`/api/devices/request/${encodeURIComponent(id)}/approve`, { method: "POST" }),

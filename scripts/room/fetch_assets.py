@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "models" / "room"
-UA = {"User-Agent": "sanae-room-builder"}
+UA = {"User-Agent": "annie-room-builder"}
 MODELS = ["Sofa_01", "throw_pillows_01", "potted_plant_04", "potted_plant_02", "Shelf_01", "decorative_book_set_01",
           "ceramic_vase_03", "side_table_01", "hanging_picture_frame_02", "book_encyclopedia_set_01"]
 TEXTURES = ["painted_plaster_wall", "wood_floor", "rough_linen"]

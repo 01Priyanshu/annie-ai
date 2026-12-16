@@ -4,9 +4,9 @@
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $pythonw = Join-Path $root ".venv\Scripts\pythonw.exe"
-$icon = Join-Path $root "sanae\app\annie.ico"
+$icon = Join-Path $root "annie\app\annie.ico"
 if (-not (Test-Path $pythonw)) { throw "Run setup.ps1 first (no .venv found)." }
-if (-not (Test-Path $icon)) { & $pythonw -c "from sanae.app import make_icon; make_icon()" }
+if (-not (Test-Path $icon)) { & $pythonw -c "from annie_core.app import make_icon; make_icon()" }
 
 $shell = New-Object -ComObject WScript.Shell
 $places = @([Environment]::GetFolderPath("Desktop"), (Join-Path ([Environment]::GetFolderPath("Programs")) ""))

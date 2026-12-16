@@ -1,4 +1,4 @@
-# What Sanae can do
+# What Annie can do
 
 The full feature tour. For setup, architecture and benchmarks, see the [README](../README.md).
 
@@ -9,7 +9,7 @@ Descriptions below explain the behaviour with the local models. With `brain.chat
 - **One running chat** (`conversation.py`). The last few turns go to the model word for word, and everything earlier is kept as a summary she updates in the background while idle. It survives restarts. After a 4-hour gap a new chat starts, and she can pick the last one back up.
 - **Conversation mode.** After each reply she listens for 20 s, so follow-ups need no wake word. Only your voice counts (voice ID): a video or someone else in the room ends it instead of getting an answer.
 - **Knowing when you're done** (`turn.py`). When Whisper leaves a sentence open ("so I was thinking that maybe"), a small end-of-turn model decides whether to wait. If you've talked a while and pause mid-thought, she says one soft "mm-hm".
-- **Fast and interruptible.** She starts speaking the first sentence while the rest is still being written. Say "stop" to cut her off, or "Hey Sanae…" to ask something new; her own voice doesn't trigger it.
+- **Fast and interruptible.** She starts speaking the first sentence while the rest is still being written. Say "stop" to cut her off, or "Hey Annie…" to ask something new; her own voice doesn't trigger it.
 - **Emotion tags** (`tags.py`). Every reply starts with something like `[happy]`, `[shy][cover_face]` or `[sad]`, which sets the avatar's face and gesture and her voice's speed, pitch and softness. The tag is removed before she speaks. Voice: Piper `en_US-hfc_female`, softened; Kokoro `af_heart` is available as `tts.engine: kokoro` (more natural, ~9x the CPU). Hums like "mm-hm" become "uh huh", because espeak spells them out.
 
 ## A companion, not just an assistant
@@ -63,11 +63,11 @@ Descriptions below explain the behaviour with the local models. With `brain.chat
   "What does this error mean?" captures the front window into memory, reads it with Windows OCR and answers. That only happens when you ask.
 - **Web.** Search uses [SearXNG](https://github.com/searxng/searxng) in Docker (falling back to DuckDuckGo if it isn't running). Each search reads the top 4 pages and ranks the passages, so answers come from the pages and not from guesses. Websites open in **her own Chrome window** (Playwright, with a separate profile), where she can click things by name or position ("the second video"), type, scroll, read the page and manage tabs.
 - **Memory and reminders.** "Remember that…" stores a fact, and she finds it again by meaning (SQLite + bge-small embeddings). Every conversation is searchable. Reminders understand natural times and repeats ("every weekday at 7", "the 5th of every month"). They're spoken when she's idle and shown as Windows notifications; ones missed while she was off are announced at the next start.
-- **Her calendar** (`agenda.py`). "Add the dentist Friday at 10". The phone shows it as a local "Sanae" calendar.
+- **Her calendar** (`agenda.py`). "Add the dentist Friday at 10". The phone shows it as a local "Annie" calendar.
 - **Health from the watch** (`health.py`). Off until you turn on **Settings → Health** in the phone app. Then the phone reads sleep, steps, resting heart rate and the latest heart rate from Health Connect (where Samsung Health puts the Galaxy Watch's data) and sends one row per day to the laptop. "How did I sleep?" ("You slept 5 hours 40 minutes, 2:10 AM to 7:50 AM, less than your usual 7 hours 35 minutes."), "how many steps today?", and "what's my heart rate?", which has the watch measure it there and then. Last night's sleep is also in the morning briefing. It only goes to your laptop and the Privacy tab deletes it.
 - **Screen time** (`screentime.py`). After 2 hours of gaming you get a notification on the phone (which the watch mirrors) and a line from her; after 3 hours on the laptop she tells you to get off for a bit (voice and a Windows notification). It repeats hourly while you keep going. A 10-minute break resets the clock, and "not now" keeps her voice out of it. The limits are in `screen_time`.
 - **Your game library** (`gamelib.py`). She reads the launchers' own files (Steam libraries and app manifests, Epic manifests, GOG, Xbox) to know what's installed: "what games do I have?". A game counts as running when any process runs from its install folder, so no exe names are needed; launcher stubs and anti-cheat helpers don't count. Others: `game_mode.folders` / `game_mode.games`.
-- **Game mode on its own** (`gamemode.py`). When one of your games starts she says a quick "have fun", unloads the language models so the GPU is all the game's, and stays quiet; when it closes the chat model loads back and the avatar returns. "Hey Sanae" still works mid-game.
+- **Game mode on its own** (`gamemode.py`). When one of your games starts she says a quick "have fun", unloads the language models so the GPU is all the game's, and stays quiet; when it closes the chat model loads back and the avatar returns. "Hey Annie" still works mid-game.
 - **Gaming together** (`gaming.py`). She keeps your play time ("how long did I play Red Dead this week?"). After a session of 20+ minutes she asks once how far you got, and keeps your answer, in your words, per game: the next "have fun" picks it up ("Back to Expedition 33? Last time you said..."). Whenever a game comes up she knows where you are and won't spoil anything past it or make story up; mid-game help ("how do I beat this boss?") is one practical line.
 - **GPU guard** (`gpuguard.py`). Any other app that needs the NVIDIA GPU (a game, model training, Blender) is noticed from Windows' per-process GPU counters within ~10 s; her models are unloaded and Whisper and the local model fall back to the CPU until it's free again.
 - **League of Legends companion** (`league.py`). During a game she reads Riot's [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) on the laptop (read-only, only up during a game) and reacts out loud: your kills, first blood, multikills, aces, Baron, dragons and inhibitors. At most one line a minute (big moments after 20 s), never mid-fight (a kill in the last 8 s or your health dropping fast), and stale lines are dropped. Lines come from templates, not the model, so the GPU stays free. When the game ends: a recap (result, KDA, CS per minute, champion), kept for "how did my last game go?". "Not now" silences the reactions; `league.chatter: false` keeps only the recap.
@@ -75,16 +75,16 @@ Descriptions below explain the behaviour with the local models. With `brain.chat
 - **Morning briefing** (`briefing.py`). The first time you wake her after 5 AM (until noon) she runs through the day, one short sentence each: the weather ([Open-Meteo](https://open-meteo.com), no key; set `briefing.location`), classes still ahead, what's due, the first thing on the calendar, reminders and the todo list. If the first thing you say is a request, she answers it first and the briefing follows. "Skip" or "stop" ends it. "Brief me" gives it any time, and "what's the weather?" reads the same forecast.
 - **Todo list** (`todos.py`). Things to get done with no alarm: "add milk and eggs to my list", "what do I still need to do?", "check off laundry", "clear the done ones". Ticked items stay (crossed out) until cleared. It's on the dashboard (Reminders & todos), the phone and its home-screen widget, and the watch's Next up.
 - **Canvas and digest.** From your Canvas calendar feed she knows what's due and when classes are (with Zoom links). Every morning she emails a digest, and phone alerts come 24 h and 3 h before deadlines.
-- **Course material** (`course.py`, `docnotes.py`). Slides, PDFs and Word files in `Documents\Sanae Course Material` are indexed page by page. Answers name the file and page. "Summarise my course files" writes study notes.
+- **Course material** (`course.py`, `docnotes.py`). Slides, PDFs and Word files in `Documents\Annie Course Material` are indexed page by page. Answers name the file and page. "Summarise my course files" writes study notes.
 - **Lecture and meeting notes** (`notes.py`):
   - The mic, or the mic plus laptop audio, is captioned live.
   - Whisper's more accurate text replaces the captions as it goes.
   - At the end she writes Summary / Key points / Action items notes, plus a "Deadlines (exact quotes)" section taken straight from the transcript.
-  - Notes are saved to `Documents\Sanae Notes`, and no audio is kept.
+  - Notes are saved to `Documents\Annie Notes`, and no audio is kept.
 - **Your code projects** (`projects.py`, `tools/code.py`). Every git repo in `Desktop\My Projects` (set `projects.folders`):
   - **Asking:** branch, uncommitted files and recent commits; open issues, pull requests and the last CI run from GitHub (the [gh](https://cli.github.com) tool; sign in once with `gh auth login`). "It" means the project open in your editor or terminal.
   - **Running:** she sees dev servers working inside a project and their ports. Ones she starts herself ("start Flock" runs `npm run dev`, or `projects.run`) have their output kept, so "any errors?" reads it.
-  - **Changes by Claude Code** (`devloop.py`). "Ask Claude to …" starts a `claude -p` session in a separate work copy on its own branch (`sanae/<id>`). It can edit and run the tests, but can't commit, push or delete. She runs the tests again, then tells you it's ready (voice, Windows notification, phone). "Merge it" merges into the branch you're on (refused if you've switched branch or have unsaved edits to the same files); "reject it" deletes the branch. Pushing to GitHub is a separate step that always asks first.
+  - **Changes by Claude Code** (`devloop.py`). "Ask Claude to …" starts a `claude -p` session in a separate work copy on its own branch (`annie/<id>`). It can edit and run the tests, but can't commit, push or delete. She runs the tests again, then tells you it's ready (voice, Windows notification, phone). "Merge it" merges into the branch you're on (refused if you've switched branch or have unsaved edits to the same files); "reject it" deletes the branch. Pushing to GitHub is a separate step that always asks first.
 
 ## Phone app (Android)
 
@@ -104,7 +104,7 @@ Native Kotlin + Jetpack Compose (`android/`), connected to the laptop's API over
 - **Health (off until you turn it on).** Settings → Health reads the watch's sleep, steps and heart rate from Health Connect, read-only, and sends them to your laptop with each sync. When she asks the watch for your heart rate, it comes through here. Gaming nudges also arrive here as notifications.
 - **Today & todos widget.** A home-screen widget with what's next today, your todo list with checkboxes, and a Talk button. Ticks work offline and sync later.
 - **Works with the laptop off.** Reminders fire from the phone's own exact alarms, and her calendar and todo list live on the phone too. Lectures can be recorded on the phone, and are uploaded and turned into notes when the laptop is back. Both sides sync by id: a finished item beats an open one, and otherwise the later edit wins (`sync.py`, `OfflineLogic.kt`).
-- **Code changes from the phone** (`devloop.py`). Pick Sanae or one of your projects and describe a change: Claude Code makes it on a separate branch and runs the tests (and builds, for Sanae). You can read the diff, then Approve merges it (Sanae restarts if her code changed) and Reject throws it away. For projects, **Push to GitHub** follows the merge. **App update** installs the newest build.
+- **Code changes from the phone** (`devloop.py`). Pick Annie or one of your projects and describe a change: Claude Code makes it on a separate branch and runs the tests (and builds, for Annie). You can read the diff, then Approve merges it (Annie restarts if her code changed) and Reject throws it away. For projects, **Push to GitHub** follows the merge. **App update** installs the newest build.
 
 The API stays on `127.0.0.1`. `tailscale serve --bg 8765` publishes it inside your tailnet only, and anything not from the laptop needs the phone token. Build the app with `android\build.ps1` (no Android Studio needed).
 
@@ -122,7 +122,7 @@ Setup (Wi-Fi debugging, installing, adding the tile) is in [`android/WATCH.md`](
 
 ## Avatar
 
-Sanae is a 3D VRM character in a transparent, always-on-top window in the bottom-right corner (`dashboard/avatar.html`, three.js + @pixiv/three-vrm).
+Annie is a 3D VRM character in a transparent, always-on-top window in the bottom-right corner (`dashboard/avatar.html`, three.js + @pixiv/three-vrm).
 
 - **Alive.** She breathes, makes small eye movements, glances around and follows the mouse. She looks up when you say her name, nods in your pauses, looks thoughtful while thinking and dozes when the models sleep.
 - **Talks like a person.** Her lip sync comes from the voice's loudness and two band-energy ratios (mouth shapes without a phoneme model). Her nods, brow raises and hand beats fall on stressed words, and her face is mixed from separate brow, eye and mouth morphs so smiles don't gape.
@@ -131,7 +131,7 @@ Sanae is a 3D VRM character in a transparent, always-on-top window in the bottom
   - Clicks land only on her; the window clips itself to her outline 10× a second.
   - Drag her past a screen edge and she tucks in, peeking.
   - She hides for fullscreen games, and on "hide" (she waves goodbye) or a held Ctrl+Alt+Y.
-- **Her look.** `python -m sanae.avatar.lookalike` builds her from VRoid's AvatarSample_A: long dark wavy hair, over-ear headphones, and AvatarSample_B's varsity jacket with "NOW" down one sleeve, all made by editing the file. The output isn't committed. A Live2D version (`avatar.renderer: live2d`) also exists.
+- **Her look.** `python -m annie_core.avatar.lookalike` builds her from VRoid's AvatarSample_A: long dark wavy hair, over-ear headphones, and AvatarSample_B's varsity jacket with "NOW" down one sleeve, all made by editing the file. The output isn't committed. A Live2D version (`avatar.renderer: live2d`) also exists.
 - **Seasonal looks** (`dashboard/src/avatar/season.ts`). Small extras built in three.js on her head bone, and recoloured headphone rings: a ghost hair clip for Halloween week, a Santa hat at Christmas, a party hat at New Year, a heart clip for Valentine's, and otherwise a seasonal hair clip (flower, sunflower, leaf, snowflake). From 11 PM her hair goes up in a bun, and after midnight her eyes get heavy and her blinks slow. `avatar.seasonal: false` turns it off; `scripts/season_renders.py` renders every look headless for checking.
 - **Cost.** She renders on the integrated GPU (0 MB of the NVIDIA card's VRAM). While Whisper transcribes she drops to 60 fps on the efficiency cores; measured, Whisper takes 1.95 s without her and ~2.1 s with her.
 
@@ -146,5 +146,5 @@ Sanae is a 3D VRM character in a transparent, always-on-top window in the bottom
   - the About you, Diary and Notes tabs;
   - command accuracy;
   - the privacy page.
-- **Desktop app** (`sanae/app`). A window around the dashboard that starts her if she's off.
-- **Overlay** (`sanae/overlay`). A small draggable pill with push-to-talk, record, quick panels, and start/stop.
+- **Desktop app** (`annie_core/app`). A window around the dashboard that starts her if she's off.
+- **Overlay** (`annie_core/overlay`). A small draggable pill with push-to-talk, record, quick panels, and start/stop.

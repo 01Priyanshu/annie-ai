@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.journal import Journal
-from sanae.memory import MemoryStore
-from sanae.voicenotes import VoiceNotes
+from annie_core.journal import Journal
+from annie_core.memory import MemoryStore
+from annie_core.voicenotes import VoiceNotes
 
 
 class Embed:

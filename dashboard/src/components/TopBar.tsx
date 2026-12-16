@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { SanaeState } from "../types";
+import type { AnnieState } from "../types";
 import { FaceAvatar } from "./Face";
 
-type Props = { state: SanaeState; connected: boolean; stage: string; emotion: string };
+type Props = { state: AnnieState; connected: boolean; stage: string; emotion: string };
 
 function Pill({ label, value, ok, title }: { label: string; value: string; ok: boolean | null; title?: string }) {
   return (

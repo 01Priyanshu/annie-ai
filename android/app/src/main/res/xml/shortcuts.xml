@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the app icon -> "Talk to Sanae" -->
+<!-- Long-press the app icon -> "Talk to Annie" -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="talk"
         android:enabled="true"
-        android:icon="@drawable/ic_sanae"
+        android:icon="@drawable/ic_annie"
         android:shortcutShortLabel="@string/shortcut_talk"
         android:shortcutLongLabel="@string/shortcut_talk">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.manaskhare.sanae"
-            android:targetClass="com.manaskhare.sanae.AssistActivity" />
+            android:targetPackage="com.manaskhare.annie"
+            android:targetClass="com.manaskhare.annie.AssistActivity" />
     </shortcut>
 </shortcuts>

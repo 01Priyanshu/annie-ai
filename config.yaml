@@ -171,7 +171,7 @@ mail:
   alert_senders: []             # phone alert for mail from these, e.g. ["@school.edu", "Professor Smith"]
 
 avatar:
-  # The companion in the bottom-right corner (sanae/avatar). renderer: live2d = 2D anime
+  # The companion in the bottom-right corner (annie_core/avatar). renderer: live2d = 2D anime
   # character (dashboard/live2d.html, model under dashboard/public/avatar/); vrm = the 3D one
   # (dashboard/avatar.html). Runs on the integrated GPU (and on the CPU's efficiency cores while
   # Whisper works) so it doesn't slow the assistant down.
@@ -297,7 +297,7 @@ routines:
   # One phrase, several steps. A step is {say: "a line"} or {tool: <name>, args: {...}}; risky tools
   # (closing apps, power...) still ask first. quiet: true = don't read the tool's answer out;
   # if_running: <program.exe> = only while it's open. Tool names: see the dashboard's Accuracy tab
-  # or sanae/tools/*.py. Say the phrase on its own ("goodnight", "okay, gaming time!").
+  # or annie_core/tools/*.py. Say the phrase on its own ("goodnight", "okay, gaming time!").
   enabled: true
   list:
     - name: goodnight
@@ -307,7 +307,7 @@ routines:
         - {tool: media_control, args: {action: stop}, quiet: true}
         - {tool: list_events, args: {day: tomorrow}}
         - {tool: quiet_for, args: {minutes: 480}, quiet: true}
-        - say: "Sleep well."             # no lock / sleep: the laptop stays as it is (Manas, 2026-12-12)
+        - say: "Sleep well."             # no lock / sleep: the laptop stays as it is (Priyanshu, 2026-12-12)
     - name: study time
       say: ["study time", "time to study", "study mode"]
       steps:
@@ -385,7 +385,7 @@ phone:
 
 audio:
   sample_rate: 16000
-  # null = system default microphone. Run `python -m sanae --list-devices` to see options
+  # null = system default microphone. Run `python -m annie --list-devices` to see options
   input_device: null
   output_device: null
   # Stop recording after this much silence once you start talking
@@ -485,7 +485,7 @@ safety:
   confirm_timeout_s: 8.0
 
 logging:
-  file: logs/sanae.log
+  file: logs/annie.log
   level: INFO
 
 # Spoken name -> what to launch. Anything not listed is found via the Start Menu.

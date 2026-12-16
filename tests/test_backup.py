@@ -3,7 +3,7 @@ import datetime as dt
 import sqlite3
 import zipfile
 
-from sanae.backup import Backup, restore
+from annie_core.backup import Backup, restore
 
 
 def make_root(tmp_path):
@@ -14,7 +14,7 @@ def make_root(tmp_path):
     db.execute("INSERT INTO t VALUES ('hello')")
     db.commit()
     db.close()
-    (root / "persona.yaml").write_text("name: Sanae\n")
+    (root / "persona.yaml").write_text("name: Annie\n")
     (root / "data" / "scrapbook" / "1.jpg").write_bytes(b"jpeg")
     return root
 
@@ -76,8 +76,8 @@ class DictStore(dict):
 def test_backups_are_encrypted_and_open_with_the_recovery_code(tmp_path, monkeypatch):
     import hashlib
 
-    from sanae import backup as B
-    from sanae.backup import BackupKeys
+    from annie_core import backup as B
+    from annie_core.backup import BackupKeys
 
     monkeypatch.setattr(B, "key_from_code", lambda code, salt: hashlib.sha256(
         "".join(c for c in code.upper() if c.isalnum()).encode() + salt).digest())

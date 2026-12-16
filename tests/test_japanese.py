@@ -2,8 +2,8 @@ import datetime as dt
 import random
 from types import SimpleNamespace
 
-from sanae.japanese import Japanese, meaning_ok, word_ok
-from sanae.memory import MemoryStore
+from annie_core.japanese import Japanese, meaning_ok, word_ok
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 
@@ -63,6 +63,6 @@ def test_misses_come_back_and_phone_flashcards():
     assert first in due and len(due) == 2         # the miss and the untouched one; the right one waits
     assert j.route("quiz me on japanese") == ("japanese_lesson", {"kind": "quiz"})
     assert j.route("quiz me on history") is None
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     assert direct_route("quiz me on japanese", {"play_game": 1}) is None

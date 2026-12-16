@@ -21,8 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sanae.config import load_config  # noqa: E402
-from sanae.main import build  # noqa: E402
+from annie_core.config import load_config  # noqa: E402
+from annie_core.main import build  # noqa: E402
 
 MESSAGES = [
     "hey", "good morning", "how are you", "what are you up to", "i'm so tired",
@@ -48,8 +48,8 @@ def main():
     ctx, llm, agent = build(cfg, lambda prompt: False, lambda kind, data: events.append((kind, data)))
     voice = None
     if speak:
-        from sanae.audio import play
-        from sanae.tts import clean_for_speech, make_voice
+        from annie_core.audio import play
+        from annie_core.tts import clean_for_speech, make_voice
 
         voice = make_voice(dict(cfg.tts))
     rows = []

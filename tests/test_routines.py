@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import yaml
 
-from sanae.routines import Routines, parse
-from sanae.tools import routine as routine_tools
-from sanae.tools.registry import DECLINED, ToolRegistry
+from annie_core.routines import Routines, parse
+from annie_core.tools import routine as routine_tools
+from annie_core.tools.registry import DECLINED, ToolRegistry
 
 CONFIG = """
 - name: goodnight
@@ -70,7 +70,7 @@ def test_phrases_match_on_their_own():
     _, ctx, _, _ = make()
     r = ctx.routines
     assert [x.name for x in r.items] == ["goodnight", "study time", "nameless"]     # bad entries skipped
-    for text in ("Goodnight!", "good night", "okay, goodnight Sanae", "I'm going to bed now.", "alright, study time!",
+    for text in ("Goodnight!", "good night", "okay, goodnight Annie", "I'm going to bed now.", "alright, study time!",
                  "it's study time", "Time to study."):
         assert r.match(text), text
     for text in ("say goodnight to mom", "what time is study time?", "i'm going to bed late tonight", "study"):
@@ -98,7 +98,7 @@ def test_risky_steps_still_ask():
 
 
 def test_routines_skip_the_model():
-    from sanae.agent import Agent
+    from annie_core.agent import Agent
 
     reg, ctx, calls, asked = make()
 
@@ -113,7 +113,7 @@ def test_routines_skip_the_model():
 
 
 def test_starter_routines_in_config_are_valid():
-    from sanae.config import load_config
+    from annie_core.config import load_config
 
     cfg = load_config()
     items = parse((cfg.get("routines") or {}).get("list"))

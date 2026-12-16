@@ -1,4 +1,4 @@
-"""Make models/tone/ser.mm8.onnx (tone of voice, sanae/tone.py) from audeering's wav2vec2 model.
+"""Make models/tone/ser.mm8.onnx (tone of voice, annie_core/tone.py) from audeering's wav2vec2 model.
 
 The model is only published for PyTorch, so setup.ps1 runs this once in a throwaway environment
 with torch + transformers: export to ONNX, then int8 for the matrix multiplications only (full

@@ -2,8 +2,8 @@ import datetime as dt
 import random
 from types import SimpleNamespace
 
-from sanae.memory import MemoryStore
-from sanae.winddown import WindDown
+from annie_core.memory import MemoryStore
+from annie_core.winddown import WindDown
 from tests.test_journal import Clock, Embed
 
 

@@ -3,11 +3,11 @@ import datetime as dt
 import random
 from types import SimpleNamespace
 
-from sanae.health import Health
-from sanae.screentime import ScreenTime, hours
-from sanae.tools import health as health_tools
-from sanae.tools.registry import ToolRegistry
-from test_sanae import api_client, memory_store
+from annie_core.health import Health
+from annie_core.screentime import ScreenTime, hours
+from annie_core.tools import health as health_tools
+from annie_core.tools.registry import ToolRegistry
+from test_annie import api_client, memory_store
 
 NOW = dt.datetime(2026, 10, 18, 8, 30)
 
@@ -50,10 +50,10 @@ def test_api_privacy_and_briefing():
     out = client.post("/api/health", json={"days": [{"day": today, "sleep_min": 420, "steps": 5000}, {"day": "x"}]}).json()
     assert out == {"saved": [today]}
     assert client.get("/api/health").json()[0]["steps"] == 5000
-    from sanae.briefing import Briefing
+    from annie_core.briefing import Briefing
 
     assert "You slept 7 hours." in Briefing(rt.ctx, {}).sentences()
-    from sanae.privacy import Privacy
+    from annie_core.privacy import Privacy
 
     p = Privacy(rt.ctx) if "ctx" in Privacy.__init__.__code__.co_varnames else None
     if p is not None:
@@ -71,7 +71,7 @@ def test_heart_rate_from_the_watch():
     assert reg.run("heart_rate_now", {}) == "Your heart rate is 73 bpm right now."
     answers["r"] = {"ok": False, "message": "The watch didn't answer."}
     assert reg.run("heart_rate_now", {}).startswith("The watch didn't answer. Last heart rate reading: 73 bpm")
-    from sanae.agent import direct_route
+    from annie_core.agent import direct_route
 
     tools = {"health_today": 1, "heart_rate_now": 1}
     assert direct_route("what's my heart rate?", tools) == ("heart_rate_now", {})

@@ -1,5 +1,5 @@
-"""Her own screen (sanae/avatar/screens.py): which display she fills, if any."""
-from sanae.avatar.screens import Monitor, choose
+"""Her own screen (annie_core/avatar/screens.py): which display she fills, if any."""
+from annie_core.avatar.screens import Monitor, choose
 
 LAPTOP = Monitor("\\\\.\\DISPLAY1", (0, 0, 2560, 1600), True, "BOE0D86", 34)
 MINI = Monitor("\\\\.\\DISPLAY2", (2560, 0, 3840, 800), False, "GRA544B", 24)      # the 7" panel says 24 cm
@@ -32,10 +32,10 @@ def test_a_named_screen_by_its_edid_code():
 
 
 def test_the_tray_wakes_her_after_sleep():
-    from sanae.tray import Tray
+    from annie_core.tray import Tray
 
     state = {"asleep": False, "calls": []}
-    tray = Tray("Sanae", "http://x", lambda: (state.update(asleep=True), state["calls"].append("sleep")),
+    tray = Tray("Annie", "http://x", lambda: (state.update(asleep=True), state["calls"].append("sleep")),
                 wake=lambda: (state.update(asleep=False), state["calls"].append("wake")), asleep=lambda: state["asleep"])
     tray._sleep_or_wake()
     tray._sleep_or_wake()
@@ -45,9 +45,9 @@ def test_the_tray_wakes_her_after_sleep():
 def test_her_screen_moving_moves_the_window_and_unplugging_restarts_it(monkeypatch):
     import threading
 
-    import sanae.app as app
-    import sanae.avatar as av
-    import sanae.avatar.screens as screens
+    import annie_core.app as app
+    import annie_core.avatar as av
+    import annie_core.avatar.screens as screens
 
     moved, launched = [], []
     monkeypatch.setattr(av, "fill_screen", moved.append)
@@ -60,11 +60,11 @@ def test_her_screen_moving_moves_the_window_and_unplugging_restarts_it(monkeypat
     api._stage = MINI
     av.screen_watch(api, "auto", threading.Event(), every=0)
     assert moved == [lower.rect] and api._stage == lower
-    assert launched == [("-m", "sanae.avatar", "--relaunch")]
+    assert launched == [("-m", "annie_core.avatar", "--relaunch")]
 
 
 def test_which_side_of_the_laptop_her_screen_is_on():
-    from sanae.avatar.screens import side
+    from annie_core.avatar.screens import side
 
     assert side(MINI) == "right"
     assert side(Monitor(MINI.device, (-1280, 800, 0, 1600), False, "GRA544B", 24)) == "left"
@@ -74,9 +74,9 @@ def test_which_side_of_the_laptop_her_screen_is_on():
 def test_her_screen_moving_to_the_other_side_restarts_the_window(monkeypatch):
     import threading
 
-    import sanae.app as app
-    import sanae.avatar as av
-    import sanae.avatar.screens as screens
+    import annie_core.app as app
+    import annie_core.avatar as av
+    import annie_core.avatar.screens as screens
 
     moved, launched = [], []
     monkeypatch.setattr(av, "fill_screen", moved.append)
@@ -87,4 +87,4 @@ def test_her_screen_moving_to_the_other_side_restarts_the_window(monkeypatch):
     api = av.AvatarApi(None)
     api._stage = MINI
     av.screen_watch(api, "auto", threading.Event(), every=0)
-    assert moved == [] and launched == [("-m", "sanae.avatar", "--relaunch")]
+    assert moved == [] and launched == [("-m", "annie_core.avatar", "--relaunch")]

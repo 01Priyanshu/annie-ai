@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sanae.config import load_config  # noqa: E402
-from sanae.main import build  # noqa: E402
+from annie_core.config import load_config  # noqa: E402
+from annie_core.main import build  # noqa: E402
 
 CONVERSATION = [
     ("ugh i have my CS 102 midterm on thursday and i haven't started studying", "[sad] Oof, Thursday's close! Want me to block out study time?"),
@@ -42,7 +42,7 @@ def main():
     user, model = cfg.assistant.user_name, cfg.llm.fast_model
 
     # ----- friend memory -----
-    from sanae.friend import Learner
+    from annie_core.friend import Learner
 
     ctx.memory.set("friend:last_turn", "0")
     ctx.memory.log_turn("(earlier)", "(earlier)")
@@ -59,7 +59,7 @@ def main():
         print(f"  ask about: {th.about}  (after {th.ask_after})")
 
     # ----- lines she'd say first -----
-    from sanae.initiative import Moment, model_line
+    from annie_core.initiative import Moment, model_line
 
     said: list[str] = []
     gen = model_line(agent, llm, model, user, context=lambda: [n for n in [ctx.mood.mood.note()] if n], recent=lambda: said[-5:])

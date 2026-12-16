@@ -1,4 +1,4 @@
-# Build the Sanae phone app and the Galaxy Watch app (release APKs: debug builds run Compose without optimisations, typing lagged) and install them on whatever is
+# Build the Annie phone app and the Galaxy Watch app (release APKs: debug builds run Compose without optimisations, typing lagged) and install them on whatever is
 # connected over adb: a USB phone, and/or a watch with Wi-Fi debugging (see android/WATCH.md).
 # Uses the JDK + Android SDK in C:\max-android (no Android Studio needed).
 #   .\android\build.ps1            build + install on connected devices
@@ -19,11 +19,11 @@ try {
     $wear = Resolve-Path "wear\build\outputs\apk\release\wear-release.apk"
     Write-Host "APK: $apk"
     Write-Host "Watch APK: $wear"
-    # The phone app's Settings -> Update installs this copy (served by Sanae over Tailscale)
+    # The phone app's Settings -> Update installs this copy (served by Annie over Tailscale)
     $published = Join-Path $PSScriptRoot "..\data\app"
     New-Item -ItemType Directory -Force $published | Out-Null
-    Copy-Item $apk (Join-Path $published "sanae.apk") -Force
-    Copy-Item $wear (Join-Path $published "sanae-wear.apk") -Force
+    Copy-Item $apk (Join-Path $published "annie_core.apk") -Force
+    Copy-Item $wear (Join-Path $published "annie-wear.apk") -Force
     if ($NoInstall) { return }
     # adb prints "daemon not running; starting now" on stderr, which Stop would treat as a failure
     $ErrorActionPreference = "Continue"

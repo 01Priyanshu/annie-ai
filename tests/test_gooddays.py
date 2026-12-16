@@ -1,8 +1,8 @@
 """What makes your good days (gooddays.py): patterns from diary moods vs steps, sleep, late nights..."""
 import datetime as dt
 
-from sanae.gooddays import GoodDays
-from sanae.memory import MemoryStore
+from annie_core.gooddays import GoodDays
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 NOW = dt.datetime(2026, 10, 27, 19, 0)

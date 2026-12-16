@@ -6,7 +6,7 @@ import DevicesCard from "./DevicesCard";
 import { isRemote } from "../remote";
 import SecurityCard from "./SecurityCard";
 
-/** Everything Sanae keeps on this laptop: see it, export it, delete it. */
+/** Everything Annie keeps on this laptop: see it, export it, delete it. */
 export default function PrivacyTab() {
   const [cats, setCats] = useState<PrivacyCategory[]>([]);
   const [arming, setArming] = useState<string | null>(null);   // category waiting for the second click

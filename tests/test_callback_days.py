@@ -1,7 +1,7 @@
 """Follow-ups say the day it really was ("how was your appointment today?" came a day late)."""
 import datetime as dt
 
-from sanae.initiative import TODAY, day_word
+from annie_core.initiative import TODAY, day_word
 
 D = dt.datetime
 
@@ -25,8 +25,8 @@ def test_a_wrong_today_is_corrected():
 def test_callbacks_name_the_real_day_or_none_when_it_was_a_guess():
     from types import SimpleNamespace
 
-    from sanae.friend import Thread
-    from sanae.initiative import Initiative
+    from annie_core.friend import Thread
+    from annie_core.initiative import Initiative
 
     def moments(ask_after, now):
         friend = SimpleNamespace(due_threads=lambda n: [Thread(5, "Appointment with Kristie", ask_after, "open")])

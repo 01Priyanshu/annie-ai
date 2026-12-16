@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from sanae import chromeprofile
-from sanae.tools import browser as browser_tools
-from sanae.tools import system
-from sanae.tools.registry import ToolRegistry
+from annie_core import chromeprofile
+from annie_core.tools import browser as browser_tools
+from annie_core.tools import system
+from annie_core.tools.registry import ToolRegistry
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ def test_selected_profile_is_passed_as_a_single_normal_chrome_argument(personal_
 def test_app_and_website_use_the_same_profile_and_never_the_private_browser(personal_chrome, monkeypatch):
     calls = []
     monkeypatch.setattr(chromeprofile.subprocess, "Popen", lambda args: calls.append(args))
-    monkeypatch.setattr("sanae.events.current_origin", lambda: "voice")
+    monkeypatch.setattr("annie_core.events.current_origin", lambda: "voice")
     def forbidden(*args, **kwargs):
         pytest.fail("Personal-profile mode must not use another browser")
     monkeypatch.setattr(system.webbrowser, "open", forbidden)

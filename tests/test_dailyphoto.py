@@ -4,8 +4,8 @@ import random
 import time
 from types import SimpleNamespace
 
-from sanae.dailyphoto import INDOOR, WALKS, DailyPhoto
-from sanae.memory import MemoryStore
+from annie_core.dailyphoto import INDOOR, WALKS, DailyPhoto
+from annie_core.memory import MemoryStore
 from tests.test_journal import Clock, Embed
 
 
@@ -81,7 +81,7 @@ def test_streak_skips_and_the_reminder():
 
 
 def test_she_does_it_too():
-    from sanae.drawings import Drawings
+    from annie_core.drawings import Drawings
 
     d, clock, book, published = make(steps=900)
     d.drawings = Drawings(d.store, clock=clock, rng=random.Random(1))

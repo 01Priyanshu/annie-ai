@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.journal import Journal
-from sanae.memory import MemoryStore
+from annie_core.journal import Journal
+from annie_core.memory import MemoryStore
 
 
 class Embed:
@@ -33,7 +33,7 @@ def make(reply="", at=dt.datetime(2026, 10, 19, 22, 0)):
         return SimpleNamespace(content=reply)
 
     life = SimpleNamespace(summary=lambda: "teaching herself to draw: working on hands lately; today's word is \"sora\" (sky)")
-    j = Journal(store, llm=SimpleNamespace(chat=chat), model="m", user="Alex", her="Sanae", life=life, clock=clock,
+    j = Journal(store, llm=SimpleNamespace(chat=chat), model="m", user="Alex", her="Annie", life=life, clock=clock,
                 publish=lambda kind, data: published.append(data))
     return j, clock, prompts, published
 
@@ -98,7 +98,7 @@ def test_pattern_from_moods():
 
 
 def test_her_page_never_takes_their_life_as_hers():
-    from sanae.journal import borrowed
+    from annie_core.journal import borrowed
 
     theirs = "Mom called and asked about job applications. Skipped the gym again."
     life = "teaching herself to draw: working on hands lately"
@@ -107,7 +107,7 @@ def test_her_page_never_takes_their_life_as_hers():
 
 
 def test_the_same_page_twice_is_one_page():
-    from sanae.journal import Journal
+    from annie_core.journal import Journal
 
     store = MemoryStore(":memory:", Embed())
     clock = Clock(dt.datetime(2026, 10, 27, 8, 25))

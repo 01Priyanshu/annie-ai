@@ -2,7 +2,7 @@
 import random
 from types import SimpleNamespace
 
-from sanae.gamemode import GameMode, game_name, running_game, start_line
+from annie_core.gamemode import GameMode, game_name, running_game, start_line
 
 
 def test_on_and_off_need_two_checks():

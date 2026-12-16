@@ -32,13 +32,13 @@ def main():
         pg = b.new_page(viewport={"width": 420, "height": 560})
         pg.route_web_socket("**/*", lambda ws: ws.send('{"type":"hello","state":{"gpu":{"asleep":false}}}'))
         pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/avatar.html?scale=1&frame=full&look=3d"
-                "&model=avatar%2Fsanae.vrm")
-        pg.wait_for_function("() => window.sanaeAvatar && window.sanaeAvatar.closet()", timeout=60000)
+                "&model=avatar%2Fannie.vrm")
+        pg.wait_for_function("() => window.annieAvatar && window.annieAvatar.closet()", timeout=60000)
         pg.wait_for_timeout(3000)
-        closet = pg.evaluate("() => window.sanaeAvatar.closet()")
+        closet = pg.evaluate("() => window.annieAvatar.closet()")
         for kind, names in closet.items():
             for name in names:
-                pg.evaluate(f"() => {{ window.sanaeAvatar.wear('{kind}', '{name}'); window.sanaeAvatar.morph('EYE_Close', 0); }}")
+                pg.evaluate(f"() => {{ window.annieAvatar.wear('{kind}', '{name}'); window.annieAvatar.morph('EYE_Close', 0); }}")
                 pg.wait_for_timeout(2500)
                 shot = Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert("RGBA")
                 x0, y0, x1, y1 = CROP[kind]
@@ -53,7 +53,7 @@ def main():
                     (DIST / "wardrobe").mkdir(exist_ok=True)
                     shutil.copy(f, DIST / "wardrobe" / f.name)
                 print("card", f.name, flush=True)
-            pg.evaluate(f"() => window.sanaeAvatar.wear('{kind}', '{names[0] if kind == 'outfit' else 'smooth'}')")
+            pg.evaluate(f"() => window.annieAvatar.wear('{kind}', '{names[0] if kind == 'outfit' else 'smooth'}')")
         b.close()
 
 

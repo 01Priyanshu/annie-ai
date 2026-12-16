@@ -144,11 +144,11 @@ if (-not (Test-Path (Join-Path $turnDir "model_quant.onnx"))) {
     }
     Check "Downloading the turn detector"
 }
-# Tone of voice (sanae/tone.py): only published for PyTorch, so it's converted once in a
+# Tone of voice (annie_core/tone.py): only published for PyTorch, so it's converted once in a
 # throwaway environment (downloads ~1 GB of torch, removed afterwards)
 $toneFile = Join-Path $PSScriptRoot "models\tone\ser.mm8.onnx"
 if (-not (Test-Path $toneFile)) {
-    $exportEnv = Join-Path $env:TEMP "sanae-tone-export"
+    $exportEnv = Join-Path $env:TEMP "annie-tone-export"
     & $python -m venv $exportEnv; Check "Creating the export environment"
     & "$exportEnv\Scripts\python.exe" -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch
     & "$exportEnv\Scripts\python.exe" -m pip install -q transformers onnx onnxruntime; Check "Installing the export tools"

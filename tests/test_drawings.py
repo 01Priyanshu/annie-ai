@@ -2,9 +2,9 @@ import datetime as dt
 import random
 from types import SimpleNamespace
 
-from sanae.drawings import SUBJECTS, Drawings, render, subject_for, subject_for_step
-from sanae.herlife import DEFAULT_LEARNING
-from sanae.memory import MemoryStore
+from annie_core.drawings import SUBJECTS, Drawings, render, subject_for, subject_for_step
+from annie_core.herlife import DEFAULT_LEARNING
+from annie_core.memory import MemoryStore
 from tests.test_journal import HER, PAGE, Clock, Embed
 from tests.test_journal import make as make_journal
 
@@ -65,7 +65,7 @@ def test_her_notebook_page_comes_with_a_sketch():
 
 
 def test_a_session_together_leaves_a_drawing(tmp_path):
-    from sanae.together import Together
+    from annie_core.together import Together
 
     clock = Clock(dt.datetime(2026, 10, 20, 20, 0))
     store = MemoryStore(str(tmp_path / "d.db"), embedder=Embed())

@@ -2,6 +2,6 @@
 <!-- The watch app looks for a phone with this capability (Wear OS Data Layer) -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities">
     <string-array name="android_wear_capabilities">
-        <item>sanae_phone</item>
+        <item>annie_phone</item>
     </string-array>
 </resources>

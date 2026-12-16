@@ -6,7 +6,7 @@ openwakeword>=0.6.0
 sherpa-onnx>=1.12
 sentencepiece>=0.2
 onnxruntime>=1.17
-tokenizers>=0.19          # turn detector (sanae/turn.py)
+tokenizers>=0.19          # turn detector (annie_core/turn.py)
 faster-whisper>=1.0.3
 nvidia-cublas-cu12>=12.4; sys_platform == "win32"     # Whisper on the GPU (stt.gpu): CUDA 12 cuBLAS
 nvidia-cudnn-cu12>=9,<10; sys_platform == "win32"   # and cuDNN 9 (CTranslate2 4.5+)
@@ -37,10 +37,10 @@ pymupdf>=1.24          # course material: PDF text (and doc renders)
 python-pptx>=1.0       # course material: slides
 python-docx>=1.1       # course material: Word files
 winocr>=0.0.13          # read my screen: Windows' built-in OCR
-winrt-Windows.Media.Control>=3.2 ; sys_platform == "win32"   # what song is playing (sanae/music.py)
-cryptography>=43                                               # the vault (sanae/vault.py)
+winrt-Windows.Media.Control>=3.2 ; sys_platform == "win32"   # what song is playing (annie_core/music.py)
+cryptography>=43                                               # the vault (annie_core/vault.py)
 winrt-Windows.Security.Credentials>=3.2 ; sys_platform == "win32"   # vault: Windows Hello key
 winrt-Windows.Security.Cryptography>=3.2 ; sys_platform == "win32"
-pip-audit>=2.7                                                  # weekly security check (sanae/securityscan.py)
+pip-audit>=2.7                                                  # weekly security check (annie_core/securityscan.py)
 winrt-Windows.Security.Credentials.UI>=3.2 ; sys_platform == "win32"   # Windows Hello check before the backup code
 pycaw>=20260921; sys_platform == "win32"  # verified volume/mute on the current default output

@@ -1,9 +1,9 @@
 """Claude as her whole mind (claudemind.py): routing, secrets staying local, tool calls, fallback."""
 import json
 
-from sanae.claudemind import ClaudeMind, Privacy, chat_prompt, make_mind, split
-from sanae.llm import ChatReply, ToolCall
-from sanae.memory import MemoryStore
+from annie_core.claudemind import ClaudeMind, Privacy, chat_prompt, make_mind, split
+from annie_core.llm import ChatReply, ToolCall
+from annie_core.memory import MemoryStore
 from tests.test_journal import Embed
 
 TOOLS = [{"type": "function", "function": {"name": "set_reminder", "description": "Set a reminder.",
@@ -44,7 +44,7 @@ class Local:
 
 
 def chat(text, history=()):
-    return [{"role": "system", "content": "You are Sanae.\n/no_think"}, *history, {"role": "user", "content": f"[Thu 7:02 PM] {text}"}]
+    return [{"role": "system", "content": "You are Annie.\n/no_think"}, *history, {"role": "user", "content": f"[Thu 7:02 PM] {text}"}]
 
 
 def test_claude_answers_with_tools_and_after_line():
@@ -139,11 +139,11 @@ def test_local_model_isnt_preloaded_and_config():
     assert make_mind(local, {"chat": True}) is None                             # never the real Claude in tests
     assert make_mind(local, {"chat": False}) is None
     system, rest = split(chat("hi"))
-    assert system == "You are Sanae." and "THEM: [Thu 7:02 PM] hi" in chat_prompt(rest, None)
+    assert system == "You are Annie." and "THEM: [Thu 7:02 PM] hi" in chat_prompt(rest, None)
 
 
 def test_agent_uses_claudes_after_line(tmp_path):
-    from tests.test_sanae import FakeLLM, make_agent, make_registry
+    from tests.test_annie import FakeLLM, make_agent, make_registry
 
     class Mindful(FakeLLM):
         def __init__(self, replies):
@@ -164,8 +164,8 @@ def test_agent_uses_claudes_after_line(tmp_path):
 def test_private_now_reads_comfort_as_a_property():
     from types import SimpleNamespace
 
-    from sanae.cloudbrain import private_now
-    from sanae.comfort import Comfort
+    from annie_core.cloudbrain import private_now
+    from annie_core.comfort import Comfort
 
     assert isinstance(Comfort.serious, property)                    # .serious, not .serious()
     calm = SimpleNamespace(comfort=SimpleNamespace(serious=False), mind=None)
@@ -202,7 +202,7 @@ def test_background_work_runs_locally_but_live_chat_and_her_lines_stay_with_clau
     runner = Runner([{"reply": "[happy] claude line", "tool_calls": []}] * 3)
     local = Local()
     mind = ClaudeMind(local, {"background": "local", "background_model": "qwen3:8b"}, runner=runner)
-    mind.voice_prefix = "You are Sanae."
+    mind.voice_prefix = "You are Annie."
     summary = [{"role": "user", "content": "Update the summary with the new part of the chat: ..."}]
     mind.chat("qwen3:4b-instruct", summary)                               # a chat summary: local, the 8b
     assert local.calls[-1]["model"] == "qwen3:8b" and local.calls[-1]["keep_alive"] == "2m" and not runner.sent

@@ -1,10 +1,10 @@
 """Routine (chores.py): frequency rules, voice tools, the API, phone sync and the morning briefing."""
 import datetime as dt
 
-from sanae.chores import chore_route, due_on, label, parse_freq
-from sanae.tools import memory as memory_tools
-from sanae.tools.registry import ToolRegistry
-from test_sanae import api_client
+from annie_core.chores import chore_route, due_on, label, parse_freq
+from annie_core.tools import memory as memory_tools
+from annie_core.tools.registry import ToolRegistry
+from test_annie import api_client
 
 TUE = dt.date(2026, 10, 20)
 

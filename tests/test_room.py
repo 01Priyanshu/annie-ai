@@ -1,7 +1,7 @@
-"""Her room's furniture list (sanae/avatar/room.py)."""
+"""Her room's furniture list (annie_core/avatar/room.py)."""
 import json
 
-from sanae.avatar.room import DEFAULT, load
+from annie_core.avatar.room import DEFAULT, load
 
 
 def test_first_load_writes_the_default_room(tmp_path):
@@ -19,7 +19,7 @@ def test_unknown_things_are_left_out_and_bad_json_falls_back(tmp_path):
 
 
 def test_adding_and_removing_things(tmp_path):
-    from sanae.avatar.room import add, describe, remove
+    from annie_core.avatar.room import add, describe, remove
 
     path = tmp_path / "room.json"
     assert add("a pink poster", "pink", path) == "Added a pink poster to my room."

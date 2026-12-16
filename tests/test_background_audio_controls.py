@@ -5,10 +5,10 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from sanae.voicegate import command_voice_allowed
-from sanae.soundcontrol import adjust_endpoint
-from sanae import mediacommands as media
-from sanae.tools.registry import ToolRegistry
+from annie_core.voicegate import command_voice_allowed
+from annie_core.soundcontrol import adjust_endpoint
+from annie_core import mediacommands as media
+from annie_core.tools.registry import ToolRegistry
 
 
 @pytest.mark.parametrize("owner,expected", [(True, True), (False, False), (None, False)])
@@ -33,7 +33,7 @@ def test_relaxed_legacy_mode_still_accepts_unknown_when_explicitly_selected():
 
 
 def test_continuous_background_audio_returns_to_wake_without_transcription():
-    from sanae.listen import listen_for_command, FRAME
+    from annie_core.listen import listen_for_command, FRAME
     class Mic:
         sample_rate = 16000
         count = 0
@@ -54,7 +54,7 @@ def test_continuous_background_audio_returns_to_wake_without_transcription():
 
 
 def test_owner_recording_continues_after_early_speaker_check():
-    from sanae.listen import listen_for_command, FRAME
+    from annie_core.listen import listen_for_command, FRAME
     class Mic:
         sample_rate = 16000
         count = 0
@@ -71,7 +71,7 @@ def test_owner_recording_continues_after_early_speaker_check():
 
 @pytest.mark.parametrize("as_media,expected", [(True, ["stop"]), (False, [None])])
 def test_stop_can_pause_media_without_changing_legacy_cancellation(as_media, expected):
-    from sanae.main import converse
+    from annie_core.main import converse
     calls = []
     converse("stop", lambda text: calls.append(text), lambda: pytest.fail("Unexpected follow-up"),
              follow_up=False, bare_stop_is_command=as_media)
@@ -198,10 +198,10 @@ def test_volume_up_unmutes_the_output():
 
 
 def test_direct_volume_command_never_calls_the_language_model(monkeypatch):
-    from sanae.agent import Agent
+    from annie_core.agent import Agent
     calls = []
-    monkeypatch.setattr("sanae.agent.current_origin", lambda: "voice")
-    monkeypatch.setattr("sanae.soundcontrol.change_volume", lambda action, level=None: calls.append((action, level)) or "Volume changed.")
+    monkeypatch.setattr("annie_core.agent.current_origin", lambda: "voice")
+    monkeypatch.setattr("annie_core.soundcontrol.change_volume", lambda action, level=None: calls.append((action, level)) or "Volume changed.")
     reg = ToolRegistry(NS(cfg={}))
     media.register(reg)
     class NoModel:

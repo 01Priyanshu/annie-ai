@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.memory import MemoryStore
-from sanae.roommate import Roommate
-from sanae.together import Together
+from annie_core.memory import MemoryStore
+from annie_core.roommate import Roommate
+from annie_core.together import Together
 
 
 class Embed:

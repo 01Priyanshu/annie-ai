@@ -1,5 +1,5 @@
 /**
- * What Sanae's body and face do, blended smoothly. Every frame `update()` works out targets for the
+ * What Annie's body and face do, blended smoothly. Every frame `update()` works out targets for the
  * current mode and eases the current values towards them, so switching modes never snaps.
  *
  *   idle       breathing, small weight shifts, eyes that never sit perfectly still (saccades), the
@@ -12,7 +12,7 @@
  *              as he starts a sentence and back to you to finish it; face follows the words
  *              (a question raises the brows at the end, "sorry" softens them, good news smiles)
  *   paused     relaxed, eyes half closed
- *   asleep     eyes closed, head lowered, slow breathing (models unloaded, or Sanae offline)
+ *   asleep     eyes closed, head lowered, slow breathing (models unloaded, or Annie offline)
  *
  * The face is mixed from parts (face.ts): VRoid's preset expressions all open the mouth into a
  * grin. On top of the mode: gestures (gesture.ts) and the mouse: when the pointer is near, his
@@ -595,7 +595,7 @@ export class Behaviour {
       this.set("ou", ou * 0.6);
       this.set("ee", ee * 0.5);
       this.set("oh", oh * 0.6);
-    } else {                                             // no mouth shapes sent (older Sanae): loudness only
+    } else {                                             // no mouth shapes sent (older Annie): loudness only
       const m = this.mouth;
       this.set("aa", m * 0.55 * (0.8 + 0.2 * Math.sin(t * 9)));
       this.set("oh", m * 0.25 * (0.5 + 0.5 * Math.sin(t * 5.3)));

@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sanae.memory import MemoryStore
-from sanae.weekend import Weekend, parse_plan, weekend_of
+from annie_core.memory import MemoryStore
+from annie_core.weekend import Weekend, parse_plan, weekend_of
 
 
 class Clock:

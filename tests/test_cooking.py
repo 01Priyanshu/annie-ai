@@ -2,9 +2,9 @@ import datetime as dt
 import json
 from types import SimpleNamespace
 
-from sanae.cooking import Cooking
-from sanae.memory import MemoryStore
-from sanae.reminders import Reminders
+from annie_core.cooking import Cooking
+from annie_core.memory import MemoryStore
+from annie_core.reminders import Reminders
 from tests.test_journal import Clock, Embed
 
 RECIPE = {"title": "Egg fried rice", "ingredients": ["2 cups cooked rice", "2 eggs", "1 tbsp soy sauce", "1 spring onion"],
@@ -74,7 +74,7 @@ def test_routes_stay_out_of_the_way():
 
 
 def test_recipe_box():
-    from sanae.recipes import stars_in
+    from annie_core.recipes import stars_in
 
     c, clock, prompts, _ = make()
     assert c.route("what have we cooked?") == ("list_recipes", {})

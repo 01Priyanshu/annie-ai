@@ -60,7 +60,7 @@ export default function Conversation({ messages, connected, userName, emotion }:
         )}
         {messages.map((m, i) => (
           <div key={m.key} className={`msg ${m.role}`}>
-            {m.role === "sanae" && <FaceAvatar emotion={i === messages.length - 1 ? emotion : "happy"} size={34} />}
+            {m.role === "annie" && <FaceAvatar emotion={i === messages.length - 1 ? emotion : "happy"} size={34} />}
             <div className="msg-body">
             <div className="msg-meta">
               <span>{m.role === "you" ? m.guest || userName || "you" : assistantName()}</span>
@@ -80,7 +80,7 @@ export default function Conversation({ messages, connected, userName, emotion }:
           </div>
         ))}
         {busy && (
-          <div className="msg sanae">
+          <div className="msg annie">
             <FaceAvatar emotion="thinking" size={34} />
             <div className="bubble typing"><span /><span /><span /></div>
           </div>
