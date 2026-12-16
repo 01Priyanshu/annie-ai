@@ -1,0 +1,68 @@
+name: Apply tested Annie rename
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  commit:
+    if: github.repository == '01Priyanshu/hey-annie-full' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the tested source is unchanged
+        run: |
+          @'
+          import hashlib, os, pathlib, subprocess
+          expected = "77de3f6dd78918bac05400fa8c6fa1b7e00065f7"
+          workflow = ".github/workflows/annie-branding-apply.yml"
+          changed = set(subprocess.check_output(["git", "diff", "--name-only", "-z", expected, "HEAD"]).decode().strip("\0").split("\0"))
+          if changed != {workflow}:
+              raise SystemExit("Source differs from the successful preview; stopping before changes.")
+          license_hash = hashlib.sha256(pathlib.Path("LICENSE").read_bytes()).hexdigest()
+          pathlib.Path(os.environ["RUNNER_TEMP"], "annie-license.sha256").write_text(license_hash)
+          print("Verified source against the successful Annie branding preview.")
+          '@ | python
+      - name: Apply the validated migration
+        run: python scripts/prepare_annie_branding.py --apply --report "$env:RUNNER_TEMP/annie-branding-report.json"
+      - name: Commit only the reviewed migration paths
+        run: |
+          @'
+          import hashlib, json, os, pathlib, subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          def paths(data):
+              return {p.decode("utf-8") for p in data.split(b"\0") if p}
+          report = json.loads(pathlib.Path(os.environ["RUNNER_TEMP"], "annie-branding-report.json").read_text())
+          if report["repository"] != "01Priyanshu/hey-annie-full" or not report["applied"]:
+              raise SystemExit("Unexpected migration report.")
+          if (report["files_changed"], report["files_renamed"]) != (493, 342):
+              raise SystemExit("Migration scope differs from the tested preview.")
+          original_hash = pathlib.Path(os.environ["RUNNER_TEMP"], "annie-license.sha256").read_text()
+          if hashlib.sha256(pathlib.Path("LICENSE").read_bytes()).hexdigest() != original_hash:
+              raise SystemExit("License changed; refusing to commit.")
+          allowed = {p for item in report["changes"] for p in (item["from"], item["to"])}
+          actual = paths(git("diff", "--name-only", "--no-renames", "-z"))
+          actual |= paths(git("ls-files", "--others", "--exclude-standard", "-z"))
+          if not actual or actual - allowed:
+              raise SystemExit("Unexpected files in the migration; refusing to commit.")
+          if git("remote", "get-url", "origin").decode().strip().removesuffix(".git") != "https://github.com/01Priyanshu/hey-annie-full":
+              raise SystemExit("Unexpected destination repository.")
+          subprocess.run(["git", "add", "--all"], check=True)
+          if paths(git("diff", "--cached", "--name-only", "--no-renames", "-z")) - allowed:
+              raise SystemExit("Unexpected staged files.")
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "commit", "-m", "Rename desktop runtime to Annie", "-m", "Apply the migration validated by preview run 49634685026. Preserve original credits, license, Git history and saved-data compatibility."], check=True)
+          subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+          print("Committed Annie migration:", git("rev-parse", "HEAD").decode().strip())
+          '@ | python
