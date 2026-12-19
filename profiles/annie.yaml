@@ -17,6 +17,8 @@ vision:
   cloud: false
 llm:
   fast_model: qwen3:4b-instruct
+  keep_alive: 45m  # Avoid a cold load between voice requests.
+  num_predict: 160
   # A fixed speed threshold can misclassify normal RTX 3050 performance.
   slow_prompt_reload: false
   num_ctx: 8192
@@ -30,9 +32,10 @@ wake_word:
     # Calibrated on Priyanshu's laptop microphone: 3 speech hits, 0 quiet hits.
     threshold: 0.02
     boost: 6.0
-    # A lone name is more selective than the two-word wake phrase.
-    single_word_threshold: 0.12
-    single_word_boost: 2.0
+    # Listen more closely for a softly spoken name on a headset.
+    single_word_threshold: 0.02
+    single_word_boost: 6.0
+    max_active_paths: 12
 conversation:
   # Older turns remain in memory/summary; send a shorter verbatim window each time.
   recent_turns: 4
@@ -59,9 +62,11 @@ audio:
   proactive_speech: false
   input_device: null       # Use the current Windows default microphone
   output_device: null      # Use the current Windows default speakers/headphones
-  silence_s: 1.5
-  early_s: 0.6
-  max_silence_s: 3.0
+  vad_sensitivity: 2.2
+  vad_min_rms: 160.0
+  silence_s: 0.9
+  early_s: 0.55
+  max_silence_s: 1.8
   max_record_s: 45.0
   no_speech_timeout_s: 8.0
   # Each wake accepts one request, then returns to wake-word detection.
@@ -69,7 +74,8 @@ audio:
   follow_up: false
   stream_replies: true
   barge_in: true
-  chime: true
+  # Keep the microphone open when a command follows the wake word immediately.
+  chime: false
 avatar:
   enabled: true
   renderer: vrm

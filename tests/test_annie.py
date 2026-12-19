@@ -694,9 +694,19 @@ def speech(n, amp=5000):
     return [tone(amp)] * n
 
 
-def test_listen_answers_early_when_the_request_is_complete():
-    from annie_core.listen import listen_for_command
+def test_listen_answers_early_when_the_request_is_complete(monkeypatch):
+    from concurrent.futures import Future
 
+    from annie_core import listen
+
+    # FakeMic supplies frames without waiting 80 ms. Model an immediately ready draft
+    # explicitly so this assertion measures the capture policy, not thread scheduling.
+    def ready_draft(fn, audio):
+        draft = Future()
+        draft.set_result(fn(audio))
+        return draft
+
+    monkeypatch.setattr(listen._pool, "submit", ready_draft)
     calls = []
 
     def transcribe(audio):
@@ -705,7 +715,7 @@ def test_listen_answers_early_when_the_request_is_complete():
 
     frames = speech(10) + [tone(10)] * 40            # 0.8 s speech, then 3.2 s of silence
     mic = FakeMic(frames)
-    assert listen_for_command(mic, NoiseFloor(100), transcribe, silence_s=1.0, early_s=0.4) == "Open YouTube."
+    assert listen.listen_for_command(mic, NoiseFloor(100), transcribe, silence_s=1.0, early_s=0.4) == "Open YouTube."
     used = 50 - len(mic.frames)
     assert used < 10 + 12 + 4                        # returned at ~0.4-0.5 s of silence, not 1.0 s
 

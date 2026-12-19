@@ -472,16 +472,16 @@ def check_models(llm: OllamaClient, cfg) -> bool:
     if not have:
         print("⚠  Can't reach Ollama at", cfg.llm.host, "- start the Ollama app and try again.")
         return False
-    ok = True
-    for m in (cfg.llm.fast_model, cfg.llm.planner_model):
+    fast_model = cfg.llm.fast_model
+    for m in dict.fromkeys((fast_model, cfg.llm.planner_model)):
         if m not in have and f"{m}:latest" not in have:
             print(f"⚠  Model {m} isn't downloaded. Run:  ollama pull {m}")
-            ok = False
     vis = cfg.get("vision", {}) or {}
     m = vis.get("model")
     if vis.get("enabled", True) and m and m not in have and f"{m}:latest" not in have:
         print(f"⚠  Model {m} (photos) isn't downloaded. Run:  ollama pull {m}")
-    return ok
+    # Warm the everyday reply model even if optional planning or vision models are missing.
+    return fast_model in have or f"{fast_model}:latest" in have
 
 
 # Said while a slow tool runs, so there's no dead air (voice mode only)
@@ -1396,7 +1396,8 @@ def run_voice(cfg, verbose: bool, tray: bool = False):
                                   a.max_record_s, a.get("early_s", 0.4), a.get("max_silence_s", 1.8),
                                   should_stop=should_stop, is_complete=is_complete,
                                   backchannel=None if should_stop or a.get("require_owner", False) else nod,
-                                  validate_speaker=voice_allowed if a.get("require_owner", False) else None)   # not while waiting for a yes/no
+                                  validate_speaker=voice_allowed if a.get("require_owner", False) else None,
+                                  min_rms=float(a.get("vad_min_rms", 300.0)))
         if text and a.get("require_owner", False) and not voice_allowed(heard_audio["last"]):
             return ""
         if text:
