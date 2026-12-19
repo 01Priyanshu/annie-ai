@@ -315,9 +315,8 @@ class AvatarApi:
 
     def show(self):
         """"Come back" (voice), or the models woke up."""
-        if self._hidden_by_user:
-            self._hidden_by_user = False
-            self._apply()
+        self._hidden_by_user = False
+        self._apply()
 
     def toggle(self):
         """Tray "Show / hide avatar" (arrives from Annie as an event the page forwards here)."""
@@ -342,7 +341,6 @@ class AvatarApi:
         hidden = self._hidden_by_user or self._hidden_by_game
         with self._lock:
             try:
-                w.evaluate_js(f"window.annieAvatar && window.annieAvatar.setHidden({'true' if hidden else 'false'})")
                 import ctypes
 
                 hwnd = own_window(TITLE)
@@ -350,6 +348,10 @@ class AvatarApi:
                     ctypes.windll.user32.ShowWindow(hwnd, 0 if hidden else 4)       # SW_HIDE / SW_SHOWNOACTIVATE
             except Exception as exc:
                 log.debug("avatar show/hide: %s", exc)
+            try:
+                w.evaluate_js(f"window.annieAvatar && window.annieAvatar.setHidden({'true' if hidden else 'false'})")
+            except Exception as exc:
+                log.debug("avatar drawing state: %s", exc)
 
 
 def outline_rects(cols: int, rows: int, runs: list, width: int, height: int) -> list[tuple[int, int, int, int]]:
@@ -368,6 +370,32 @@ def outline_rects(cols: int, rows: int, runs: list, width: int, height: int) -> 
         for span in here:
             open_.setdefault(span, y)
     return rects
+
+
+def hide_taskbar_button(window):
+    """Apply a Windows tool-window style without recreating the avatar's WebView."""
+    import ctypes
+    from ctypes import wintypes
+
+    try:
+        hwnd = wintypes.HWND(window.native.Handle.ToInt64())
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        style_index = -20  # GWL_EXSTYLE
+        ctypes.set_last_error(0)
+        current = user32.GetWindowLongW(hwnd, style_index)
+        if not current and (error := ctypes.get_last_error()):
+            raise ctypes.WinError(error)
+        updated = (current | 0x0080) & ~0x00040000  # WS_EX_TOOLWINDOW, no WS_EX_APPWINDOW
+        if updated != current:
+            ctypes.set_last_error(0)
+            previous = user32.SetWindowLongW(hwnd, style_index, updated)
+            if not previous and (error := ctypes.get_last_error()):
+                raise ctypes.WinError(error)
+            flags = 0x0020 | 0x0010 | 0x0004 | 0x0002 | 0x0001  # frame changed; keep size, position, focus and order
+            if not user32.SetWindowPos(hwnd, None, 0, 0, 0, 0, flags):
+                raise ctypes.WinError()
+    except Exception as exc:
+        log.debug("avatar taskbar visibility: %s", exc)
 
 
 def see_through(window):
@@ -748,13 +776,7 @@ def main(argv: list[str] | None = None):
     # The tray controls the desktop avatar; it does not need its own taskbar button.
     before_show = getattr(api._window.events, "before_show", None)
     if os.name == "nt" and not args.standalone and before_show is not None:
-        def hide_taskbar_button():
-            try:
-                api._window.native.ShowInTaskbar = False
-            except Exception as exc:
-                log.debug("avatar taskbar visibility: %s", exc)
-
-        before_show += hide_taskbar_button
+        before_show += lambda: hide_taskbar_button(api._window)
 
     api._e_cores = efficiency_cores() if a.get("efficiency_cores", True) else []
     stop = threading.Event()
