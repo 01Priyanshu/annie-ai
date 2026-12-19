@@ -8,6 +8,19 @@ const ACTIVITY_KINDS = new Set([
   "reminder", "memory", "answer", "notes", "docnotes",
 ]);
 
+const LEGACY_PHONE_OFFLINE = "Your phone isn't connected to Sanae right now.";
+const PHONE_OFFLINE = "Your phone isn't connected to Annie right now.";
+
+function displayReply(text: string): string {
+  return text === LEGACY_PHONE_OFFLINE ? PHONE_OFFLINE : text;
+}
+
+function displayEvent(event: AnnieEvent): AnnieEvent {
+  const field = event.kind === "answer" ? "text" : event.kind === "tool_result" ? "result" : null;
+  if (!field || event.data?.[field] !== LEGACY_PHONE_OFFLINE) return event;
+  return { ...event, data: { ...event.data, [field]: PHONE_OFFLINE } };
+}
+
 /** Live connection to the running Annie process: WebSocket events + periodic /api/state. */
 export function useAnnie() {
   const [connected, setConnected] = useState(false);
@@ -25,7 +38,8 @@ export function useAnnie() {
   const [felt, setFelt] = useState<{ emotion: string; until: number } | null>(null); // a reply's face, for a few seconds
   const [, tick] = useState(0);
 
-  const handle = useCallback((e: AnnieEvent) => {
+  const handle = useCallback((event: AnnieEvent) => {
+    const e = displayEvent(event);
     const d = e.data || {};
     switch (e.kind) {
       case "stage":
@@ -98,7 +112,7 @@ export function useAnnie() {
         for (const t of turns) {
           const ts = new Date(t.ts).getTime() / 1000;
           if (t.user) hist.push({ key: `t${t.id}u`, role: "you", text: t.user, ts });   // "" = she texted first
-          hist.push({ key: `t${t.id}m`, role: "annie", text: t.reply, ts, tools: t.tools.map((tool) => ({ tool })) });
+          hist.push({ key: `t${t.id}m`, role: "annie", text: displayReply(t.reply), ts, tools: t.tools.map((tool) => ({ tool })) });
         }
         setMessages((m) => (m.length ? m : hist));
       })
@@ -125,7 +139,7 @@ export function useAnnie() {
           if (st.stage?.stage) setStage(st.stage.stage);
           if (st.mood?.resting) setResting(st.mood.resting);
           const recent: AnnieEvent[] = e.data?.recent || [];
-          setActivity(recent.filter((x) => ACTIVITY_KINDS.has(x.kind)).slice(-120));
+          setActivity(recent.filter((x) => ACTIVITY_KINDS.has(x.kind)).slice(-120).map(displayEvent));
           return;
         }
         handle(e as AnnieEvent);
