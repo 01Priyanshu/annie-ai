@@ -745,6 +745,17 @@ def main(argv: list[str] | None = None):
             focus=False, background_color="#000000",
         )
         api._window.events.shown += lambda: (see_through(api._window), restore_position(SIZE))
+    # The tray controls the desktop avatar; it does not need its own taskbar button.
+    before_show = getattr(api._window.events, "before_show", None)
+    if os.name == "nt" and not args.standalone and before_show is not None:
+        def hide_taskbar_button():
+            try:
+                api._window.native.ShowInTaskbar = False
+            except Exception as exc:
+                log.debug("avatar taskbar visibility: %s", exc)
+
+        before_show += hide_taskbar_button
+
     api._e_cores = efficiency_cores() if a.get("efficiency_cores", True) else []
     stop = threading.Event()
     peeker = None
