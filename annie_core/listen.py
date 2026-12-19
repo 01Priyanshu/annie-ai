@@ -60,14 +60,16 @@ def listen_for_command(
     backchannel_after_talking_s: float = 3.0,
     validate_speaker: Callable[[np.ndarray], bool] | None = None,
     speaker_check_s: float = 1.5,
+    min_rms: float = 300.0,
 ) -> str:
     """Record until the speaker is done and return the transcript ('' if nothing was said)."""
     frame_s = FRAME / mic.sample_rate
-    threshold = max(noise.level * sensitivity, 300.0)
+    threshold = max(noise.level * sensitivity, min_rms)
     frames: list[np.ndarray] = []
     started = False
     silent_for = waited = elapsed = 0.0
     early: Future | None = None
+    checked_draft = False
     started_at = time.monotonic()
     spoke_at = 0.0                          # `elapsed` when they started talking
     nodded = False
@@ -103,34 +105,35 @@ def listen_for_command(
                 return ""
         if loud:
             silent_for = 0.0
-            early = None                    # still talking: an early transcript would be stale
+            if early is not None:
+                early.cancel()
+                early = None
+                checked_draft = False
             continue
         silent_for += frame_s
 
         if early is None and silent_for >= early_s:
             early = _pool.submit(transcribe, audio_so_far())
 
-        if early is not None and early.done():
+        pause_expired = silent_for >= max_silence_s
+        # Keep reading the mic during a brief pause, even if Whisper is still working.
+        if early is not None and not checked_draft and (early.done() or pause_expired):
+            checked_draft = True
             text = early.result()
             if is_complete(text):
                 log.info("end of turn after %.1fs of silence (early transcript)", silent_for)
                 return strip_wake_word(text)
 
-        if silent_for >= silence_s and early is not None:
-            text = early.result()           # started earlier, so usually (nearly) ready
-            if is_complete(text):
-                log.info("end of turn after %.1fs of silence", silent_for)
-                return strip_wake_word(text)
-            if silent_for >= max_silence_s:
-                # Still sounds unfinished. A quiet last word can pass for silence and be
-                # missing from the early transcript, so transcribe everything once more
-                log.info("end of turn after %.1fs of silence (full re-transcription)", silent_for)
-                return strip_wake_word(transcribe(audio_so_far()))
-            # Trails off ("search for..."): give them up to max_silence_s to continue
-            if backchannel is not None and not nodded and elapsed - spoke_at - silent_for >= backchannel_after_talking_s:
+        if pause_expired:
+            # A quiet final word can fall below the threshold. Include the whole tail.
+            log.info("end of turn after %.1fs of silence (full re-transcription)", silent_for)
+            return strip_wake_word(transcribe(audio_so_far()))
+
+        if checked_draft and silent_for >= silence_s and backchannel is not None and not nodded:
+            if elapsed - spoke_at - silent_for >= backchannel_after_talking_s:
                 nodded = True
                 try:
-                    backchannel()               # "mm-hm": I'm listening, go on
+                    backchannel()
                 except Exception as exc:
                     log.debug("backchannel failed: %s", exc)
 
