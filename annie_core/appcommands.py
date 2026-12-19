@@ -20,6 +20,10 @@ def app_open_route(text, aliases=(), assistant_name="Annie", origin="voice"):
     if not match:
         return None
     target = match.group(1).strip().rstrip(".!?")
+    if origin == "voice":
+        # Whisper can hear "WhatsApp" as "what sir". Keep this correction
+        # within an explicit app-open command and leave device parsing intact.
+        target = re.sub(r"^(?:(?:the|my)\s+)?what\s+sir\b", "WhatsApp", target, flags=re.I)
     for _ in range(3):
         target = re.sub(r"(?:,\s*|\s+)(?:please|for me|sir|thanks|thank you)$", "", target, flags=re.I)
     device = re.search(r"\s+(?:on|in)\s+(?:(?:my|the|this)\s+)?(phone|laptop|computer|pc|desktop)$", target, re.I)
