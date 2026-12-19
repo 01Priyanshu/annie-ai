@@ -129,7 +129,7 @@ def listen_for_command(
             log.info("end of turn after %.1fs of silence (full re-transcription)", silent_for)
             return strip_wake_word(transcribe(audio_so_far()))
 
-        if checked_draft and silent_for >= silence_s and backchannel is not None and not nodded:
+        if silent_for >= silence_s and backchannel is not None and not nodded:
             if elapsed - spoke_at - silent_for >= backchannel_after_talking_s:
                 nodded = True
                 try:
