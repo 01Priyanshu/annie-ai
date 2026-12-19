@@ -14,6 +14,11 @@ from annie_core import wakeword
 
 @pytest.mark.parametrize("text,origin,expected", [
     ("Can you open WhatsApp?", "voice", ("open_app", {"name": "whatsapp"})),
+    ("Can you open what sir?", "voice", ("open_app", {"name": "whatsapp"})),
+    ("Open what sir on my phone", "voice", ("phone_open_app", {"name": "whatsapp"})),
+    ("Can you open what sir?", "dashboard", None),
+    ("Open what sir and message Mom", "voice", None),
+    ("Can you open what?", "voice", None),
     ("Hey Annie, please open Chrome.", "voice", ("open_app", {"name": "chrome"})),
     ("Annie, could you launch the WhatsApp app on my laptop, please?", "voice", ("open_app", {"name": "whatsapp"})),
     ("Can you please open the Word, sir?", "voice", ("open_app", {"name": "word"})),
@@ -36,6 +41,7 @@ def test_configured_app_alias_is_available_to_direct_routing():
 
 @pytest.mark.parametrize("text,expected_tool", [
     ("Can you open WhatsApp?", "open_app"),
+    ("Can you open what sir?", "open_app"),
     ("Please open Chrome", "open_app"),
     ("Open WhatsApp on my phone", "phone_open_app"),
 ])
