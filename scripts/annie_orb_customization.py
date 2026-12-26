@@ -59,7 +59,7 @@ def customize(target: Path, root: Path):
     tests = tests.replace("gives up on a hung server and fails open", "gives up on a hung server and fails closed").replace("fails open when the check itself breaks", "fails closed when the check itself breaks")
     tests = tests.replace('expect(await checkNoAudio()).toEqual(OWNER);', 'expect(await checkNoAudio()).toEqual({ owner: false, short: false });')
     tests = tests.replace('expect(await checkOwnerPcm(new Int16Array(16000), 16000)).toEqual(OWNER);\n  });\n});', 'expect(await checkOwnerPcm(new Int16Array(16000), 16000)).toEqual({ owner: false, short: false });\n  });\n});')
-    voice_tests.write_text(tests)
+    voice_tests.write_text(tests, encoding="utf-8")
     change("frontend/src/lib/voiceCheck.ts", '    const d = await r.json();', '    const d = await r.json();\n    if (!pcm.length) return { owner: false, short: true };')
     change("frontend/src/lib/voiceCheck.test.ts", 'stubFetch({ owner: true, score: null }); // nothing pending: it passes\n    expect(await checkNoAudio()).toEqual({ owner: false, short: false });', 'stubFetch({ owner: true, score: null }); // no audio can never verify the owner\n    expect(await checkNoAudio()).toEqual({ owner: false, short: true });')
     change(desktop, '_WAKE_PREFIX.match("Altron.")', '_WAKE_PREFIX.match("Annie.")')
