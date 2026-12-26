@@ -1,9 +1,10 @@
-import type { MutableRefObject } from "react";
+import { useState, type MutableRefObject } from "react";
 import type { AnnieState, Message, OrbMode } from "../types";
+import AvatarViewport from "./AvatarViewport";
 import LiveFace from "./Face";
 
 const LABELS: Record<OrbMode, [string, string]> = {
-  idle: ["Here with you", "Say the wake word or type to me below"],
+  idle: ["Ready when you are", "Say Annie or Hey Annie, or type below"],
   listening: ["I'm listening", "Go ahead, take your time"],
   transcribing: ["Catching that", "Turning your words into text"],
   thinking: ["Hmm, let me think", "Working out what to do"],
@@ -22,7 +23,14 @@ type Props = {
 };
 
 export default function Hero({ mode, emotion, level, lastWake, state, messages }: Props) {
-  const [title, sub] = LABELS[mode];
+  const [look, setLook] = useState<"character" | "portrait">(() => {
+    try { return localStorage.getItem("annie-appearance") === "portrait" ? "portrait" : "character"; } catch { return "character"; }
+  });
+  const choose = (value: "character" | "portrait") => {
+    setLook(value);
+    try { localStorage.setItem("annie-appearance", value); } catch { /* appearance is still usable without storage */ }
+  };
+  const [title, sub] = mode !== "offline" && state.paused ? ["Listening paused", "Resume wake detection when you’re ready"] : LABELS[mode];
   const lastYou = [...messages].reverse().find((m) => m.role === "you");
   const hb = state.heartbeat || {};
   const phrase = state.wake_phrase && !state.wake_phrase.startsWith("(") ? state.wake_phrase : null;
@@ -30,10 +38,12 @@ export default function Hero({ mode, emotion, level, lastWake, state, messages }
   return (
     <section className={`hero panel mode-${mode}`}>
       <div className="face-wrap">
-        <LiveFace mode={mode} emotion={emotion} level={level} wakeAt={lastWake} />
+        <div className="appearance-switch" aria-label="Character appearance"><button aria-pressed={look === "character"} onClick={() => choose("character")}>3D character</button><button aria-pressed={look === "portrait"} onClick={() => choose("portrait")}>Portrait</button></div>
+        {look === "character" ? <AvatarViewport /> : <LiveFace mode={mode} emotion={emotion} level={level} wakeAt={lastWake} />}
+        <span className="character-caption">ANNIE / PERSONAL ASSISTANT</span>
       </div>
       <div className="hero-info">
-        <div className="label">right now</div>
+        <div className="label">Live status</div>
         <h1 className="hero-title">{title}</h1>
         <p className="hero-sub">{sub}</p>
 
@@ -46,7 +56,7 @@ export default function Hero({ mode, emotion, level, lastWake, state, messages }
           <Stat k="wake word" v={phrase ? `“${phrase}”` : state.mode === "text" ? "text mode" : "—"} tint="peach" />
           <Stat k="hearing" v={state.stt || "—"} tint="mint" />
           <Stat k="mic" v={hb.expected ? `${Math.round((100 * hb.frames) / hb.expected)}% · ${hb.level_dbfs} dB` : "—"} tint="butter" />
-          <Stat k="deep thinking" v={state.planner_model || "—"} tint="lavender" />
+          <Stat k="reply model" v={state.fast_model || "—"} tint="lavender" />
         </div>
       </div>
     </section>
