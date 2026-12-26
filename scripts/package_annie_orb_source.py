@@ -6,7 +6,7 @@ import tarfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-files = json.loads((root / 'orb_runtime/SOURCE_FILES.json').read_text())
+files = json.loads((root / 'orb_runtime/SOURCE_FILES.json').read_text(encoding="utf-8"))
 files += ['annie.bat', 'start_annie.bat', 'start_annie_legacy.bat', 'profiles/annie.yaml']
 files = sorted(set(files))
 if not any(name == 'orb_runtime/src/annie/annie_desktop.py' for name in files):
