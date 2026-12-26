@@ -44,6 +44,7 @@ export function useAnnie() {
     switch (e.kind) {
       case "stage":
         setStage(d.stage ?? "");
+        if (d.stage === "paused") setState((s) => ({ ...s, paused: true }));
         break;
       case "level": {
         const rms = Number(d.rms) || 0;
@@ -51,6 +52,9 @@ export function useAnnie() {
         level.current = Math.max(0, Math.min(1, (db + 70) / 45)); // -70 dB -> 0, -25 dB -> 1
         return;
       }
+      case "control":
+        if (["pause", "resume", "listen"].includes(d.action)) setState((s) => ({ ...s, paused: d.action === "pause" }));
+        break;
       case "wake":
         setLastWake(Date.now());
         break;
@@ -195,5 +199,5 @@ export function useAnnie() {
 
   const emotion = felt && felt.until > Date.now() ? felt.emotion : resting;
 
-  return { emotion, connected, state, stage, messages, activity, approvals, level, lastWake, revision, orbMode, setMessages, recording };
+  return { emotion, connected, state, setState, stage, messages, activity, approvals, level, lastWake, revision, orbMode, setMessages, recording };
 }
