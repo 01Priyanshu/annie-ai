@@ -77,7 +77,7 @@ audio:
   # Keep the microphone open when a command follows the wake word immediately.
   chime: false
 avatar:
-  enabled: true
+  enabled: false
   renderer: vrm
   model: avatar/annie.vrm
   hair: long
