@@ -54,7 +54,7 @@ def build(source: Path, root: Path = ROOT):
             out.write_bytes(data)
         else:
             try:
-                out.write_text(brand(data.decode("utf-8")), encoding="utf-8")
+                out.write_text(brand(data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")), encoding="utf-8")
             except UnicodeDecodeError:
                 out.write_bytes(data)
     (target / "UPSTREAM.md").write_text(
@@ -68,7 +68,7 @@ def build(source: Path, root: Path = ROOT):
     patch(target, "pyproject.toml", 'annie-desktop = [', 'annie-desktop = [\n    "piper-tts>=1.3",')
     # No ready-made Annie wake model: use the base engine's local tiny-Whisper burst detector.
     desktop = "src/annie/annie_desktop.py"
-    text = (target / desktop).read_text()
+    text = (target / desktop).read_text(encoding="utf-8")
     text = text.replace('"follow_up_s": 8', '"follow_up_s": 0').replace('"pause_s": 1.1', '"pause_s": 1.8')
     text = text.replace('"private_voice": False', '"private_voice": False')  # Piper stays local even in neural-voice mode.
     text = text.replace('_ANNIE = r"(annie|annies|iron ?tron|iron throne|ultran|ultrin|altron|alltron|all tron|ul tron|ultra on|ultraon|old ron|ultrón)"', '_ANNIE = r"(annie|anny|anni|any|anne|andy)"')
@@ -88,7 +88,7 @@ def build(source: Path, root: Path = ROOT):
     text = text.replace('dev = pick_mic(self.app.s["mic"])', 'dev = pick_mic(self.app.s["mic"])\n            self.device = dev')
     # Keep wake name checks audible to Whisper without changing the speaker identity model.
     text = text.replace('segs, _ = wake.transcribe(\n            audio,', 'peak = float(np.max(np.abs(audio))) if len(audio) else 0.0\n        audio = audio * min(12.0, 0.5 / max(peak, 0.001))\n        segs, _ = wake.transcribe(\n            audio,')
-    (target / desktop).write_text(text)
+    (target / desktop).write_text(text, encoding="utf-8")
     # Use the existing local female Piper model when supplied by the installer.
     voice = "src/annie/annie_voice.py"
     patch(target, voice, '"en-US-ChristopherNeural"', '"en-US-AriaNeural"')
@@ -104,7 +104,7 @@ def build(source: Path, root: Path = ROOT):
     import soundfile as sf
 
     async def grab()''')
-    with (target / voice).open("a") as f:
+    with (target / voice).open("a", encoding="utf-8") as f:
         f.write('''\n\n_PIPER = None
 _PIPER_PATH = None
 _PIPER_LOCK = threading.Lock()
@@ -135,7 +135,7 @@ def _piper(text: str, path: str) -> tuple[np.ndarray, int]:
     patch(target, brain, '        "think": False,\n        "options": {', '        "think": False,\n        "keep_alive": "45m",\n        "options": {')
     # The actual upstream HUD: retain its orb, transcript, settings and Pilot integration.
     page = target / "frontend/src/pages/AnniePage.tsx"
-    text = page.read_text()
+    text = page.read_text(encoding="utf-8")
     text = text.replace("github.com/codeWithNitish01/OpenAnnie", "github.com/01Priyanshu/annie")
     text = text.replace("U·L·T·R·O·N", "A·N·N·I·E").replace("Open Annie · by Nitish", "Annie · Priyanshu Patra")
     text = text.replace("ears: 'browser'", "ears: 'whisper'", 1).replace("kokoroVoice: 'bm_george'", "kokoroVoice: 'af_heart'", 1)
@@ -154,12 +154,12 @@ def _piper(text: str, path: str) -> tuple[np.ndarray, int]:
     end = text.index('      <style>{CSS}</style>', start)
     text = text[:start] + text[end:]
     # The old model choice remains a combo name; the server's selected local model is configured by setup.
-    page.write_text(text)
+    page.write_text(text, encoding="utf-8")
     # Disable the legacy 3D startup in new profiles while preserving existing local data/settings files.
     profile = root / "profiles/annie.yaml"
     if profile.exists():
-        s = profile.read_text().replace('avatar:\n  enabled: true', 'avatar:\n  enabled: false')
-        profile.write_text(s)
+        s = profile.read_text(encoding="utf-8").replace('avatar:\n  enabled: true', 'avatar:\n  enabled: false')
+        profile.write_text(s, encoding="utf-8")
     (target / "Start Annie.cmd").write_text('@echo off\nsetlocal\ncd /d "%~dp0"\nif not exist ".venv\\Scripts\\python.exe" (\n echo Run setup_annie_orb.ps1 from the repository folder first.\n pause\n exit /b 1\n)\nset "ANNIE_PIPER_MODEL=%~dp0..\\models\\piper\\en_US-hfc_female-medium.onnx"\n".venv\\Scripts\\python.exe" -m annie.launcher %*\nif errorlevel 1 pause\n', encoding="utf-8")
     old = root / "start_annie.bat"
     if not (root / "start_annie_legacy.bat").exists():
@@ -170,7 +170,7 @@ def _piper(text: str, path: str) -> tuple[np.ndarray, int]:
     runpy.run_path(str(root / "scripts/annie_orb_customization.py"))["customize"](target, root)
     shutil.copy2(root / "scripts/orb_checks/test_annie_orb_custom.py", target / "tests/test_annie_orb_custom.py")
     source_files += ["orb_runtime/UPSTREAM.md", "orb_runtime/ANNIE_CHANGES.md", "orb_runtime/tests/test_annie_orb_custom.py", "orb_runtime/SOURCE_FILES.json"]
-    (target / "SOURCE_FILES.json").write_text(json.dumps(sorted(source_files), indent=2))
+    (target / "SOURCE_FILES.json").write_text(json.dumps(sorted(source_files), indent=2), encoding="utf-8")
     print(f"Prepared {sum(p.is_file() for p in target.rglob('*'))} runtime files from {REVISION}.")
 
 
