@@ -358,6 +358,7 @@ def create_app(rt: Runtime) -> FastAPI:
         reminders = ctx.reminders.pending() if ctx.reminders else []
         return {
             **rt.info,
+            "paused": bool(rt.controls and rt.controls.paused.is_set()),
             "stage": rt.bus.state.get("stage", {}),
             "heartbeat": rt.bus.state.get("heartbeat", {}),
             "approvals": rt.approvals.pending(),

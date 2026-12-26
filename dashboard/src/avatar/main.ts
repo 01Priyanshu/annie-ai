@@ -239,7 +239,10 @@ loader.load(MODEL, (gltf) => {
   season = new Season(v, SEASON, FAKE_DATE);
   updateSeason();
   loadMs = performance.now() - loadStart;
-}, undefined, (err) => { stats.textContent = `couldn't load ${MODEL}: ${err}`; document.body.classList.add("debug"); });
+  if (params.get("embedded") === "1") window.parent.postMessage({ type: "annie-avatar-ready" }, location.origin);
+}, undefined, (err) => {
+  if (params.get("embedded") === "1") window.parent.postMessage({ type: "annie-avatar-error" }, location.origin);
+  stats.textContent = `couldn't load ${MODEL}: ${err}`; document.body.classList.add("debug"); });
 
 /** Textures above `max` px are redrawn smaller: VRoid exports carry several 2048² maps (~16 MB each on the GPU). */
 function shrinkTextures(root: THREE.Object3D, max: number) {

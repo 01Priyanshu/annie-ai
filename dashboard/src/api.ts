@@ -25,6 +25,7 @@ export const api = {
   mailLabel: (id: string, important: boolean) =>
     call<MailRow>(`/api/mail/${encodeURIComponent(id)}/label`, { method: "POST", body: JSON.stringify({ important }) }),
   state: () => call<AnnieState>("/api/state"),
+  control: (action: "listen" | "pause" | "resume") => call<{ ok: boolean; paused: boolean }>(`/api/control/${action}`, { method: "POST" }),
   turns: (limit = 40) =>
     call<{ id: number; ts: string; user: string; reply: string; tools: string[] }[]>(`/api/turns?limit=${limit}`),
   command: (text: string) => call<{ reply: string }>("/api/command", { method: "POST", body: JSON.stringify({ text }) }),

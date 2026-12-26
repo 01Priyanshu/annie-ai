@@ -10,6 +10,7 @@ import App from "./App";
 import PairScreen from "./components/PairScreen";
 import { setRemote } from "./remote";
 import "./styles.css";
+import "./command-center.css";
 
 /** On another device (the old laptop) the page needs a key first: no key -> the pairing screen. */
 async function start() {
