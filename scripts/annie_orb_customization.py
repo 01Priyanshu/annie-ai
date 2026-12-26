@@ -33,12 +33,12 @@ def customize(target: Path, root: Path):
     # No humanoid iframe, model downloads, or switch in Annie's orb-only app.
     sentinel = "src/annie/server/sentinel_mode.py"
     path = target / sentinel
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     start, end = text.index('def look() -> str:'), text.index('\ndef set_look', text.index('def look() -> str:'))
     text = text[:start] + 'def look() -> str:\n    return "orb"\n\n' + text[end:]
     text = text.replace('json.dumps({"look": value})', 'json.dumps({"look": "orb"})')
     text = text.replace('return "Switching to my humanoid form." if on else "Back to the orb."', 'return "Annie uses the orb interface."')
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     # A transport/model failure must not turn owner verification into permission.
     check = "frontend/src/lib/voiceCheck.ts"
     change(check, 'const OWNER: Verdict = { owner: true, short: false };', 'const OWNER: Verdict = { owner: false, short: false };')
@@ -55,7 +55,7 @@ def customize(target: Path, root: Path):
     change(desktop, 'def _hear(self, stream, stt, frames, noise, wake_word: bool) -> None:', 'def _hear(self, stream, stt, frames, noise, wake_word: bool, command_started: bool = False) -> None:')
     change(desktop, '        voiced = bool(frames)', '        voiced = bool(frames) and (not wake_word or command_started)')
     voice_tests = target / "frontend/src/lib/voiceCheck.test.ts"
-    tests = voice_tests.read_text()
+    tests = voice_tests.read_text(encoding="utf-8")
     tests = tests.replace("gives up on a hung server and fails open", "gives up on a hung server and fails closed").replace("fails open when the check itself breaks", "fails closed when the check itself breaks")
     tests = tests.replace('expect(await checkNoAudio()).toEqual(OWNER);', 'expect(await checkNoAudio()).toEqual({ owner: false, short: false });')
     tests = tests.replace('expect(await checkOwnerPcm(new Int16Array(16000), 16000)).toEqual(OWNER);\n  });\n});', 'expect(await checkOwnerPcm(new Int16Array(16000), 16000)).toEqual({ owner: false, short: false });\n  });\n});')
