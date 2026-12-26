@@ -19,6 +19,7 @@ SELECTED = {"src", "frontend", "tests", "scripts", "rust", "configs", "assets", 
 
 
 def brand(text: str) -> str:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     # Retain original legal notices and license verification implementation.
     return "".join(line if re.search(r"copyright|SPDX-License", line, re.I) else
         line.replace("ULTRON", "ANNIE").replace("Ultron", "Annie").replace("ultron", "annie")
@@ -54,7 +55,7 @@ def build(source: Path, root: Path = ROOT):
             out.write_bytes(data)
         else:
             try:
-                out.write_text(brand(data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")), encoding="utf-8")
+                out.write_text(brand(data.decode("utf-8")), encoding="utf-8")
             except UnicodeDecodeError:
                 out.write_bytes(data)
     (target / "UPSTREAM.md").write_text(
