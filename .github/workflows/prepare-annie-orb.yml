@@ -1,0 +1,47 @@
+name: Prepare Annie orb migration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reproduce the pinned source import
+        run: python scripts/build_annie_orb_runtime.py
+      - name: Install runtime dependencies
+        run: |
+          python -m pip install uv
+          uv sync --project orb_runtime --extra desktop --extra annie-desktop --extra browser --extra dev
+      - name: Test voice capture and Pilot safeguards
+        working-directory: orb_runtime
+        run: .venv/Scripts/python.exe -m pytest -q tests/test_annie_orb_custom.py tests/test_pilot_mode.py tests/test_pilot_esc.py tests/test_pilot_slow_ai.py tests/test_desktop_risky_keys.py
+      - name: Test and build the orb interface
+        run: |
+          npm.cmd --prefix orb_runtime/frontend ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm.cmd --prefix orb_runtime/frontend test -- --reporter=dot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm.cmd --prefix orb_runtime/frontend run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate installer syntax
+        shell: pwsh
+        run: |
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'setup_annie_orb.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | Format-List; throw 'Installer syntax errors' }
+      - name: Package source and manifest
+        run: python scripts/package_annie_orb_source.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annie-orb-reviewed-source
+          path: |
+            annie-orb-source.tar.gz
+            annie-orb-source-manifest.json
