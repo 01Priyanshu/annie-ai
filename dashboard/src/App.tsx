@@ -1,5 +1,7 @@
 import { assistantName } from "./name";
 import { useCallback, useState } from "react";
+import { api } from "./api";
+import ControlDeck from "./components/ControlDeck";
 import Conversation from "./components/Conversation";
 import Drawer, { type Tab } from "./components/Drawer";
 import Hero from "./components/Hero";
@@ -12,6 +14,10 @@ export default function App() {
   const annie = useAnnie();
   const [drawer, setDrawer] = useState<Tab | null>(null);
   const close = useCallback(() => setDrawer(null), []);
+  const control = async (action: "listen" | "pause" | "resume") => {
+    const result = await api.control(action);
+    annie.setState((s) => ({ ...s, paused: result.paused }));
+  };
   const next = annie.state.next_reminder;
   const hb = annie.state.heartbeat || {};
 
@@ -26,6 +32,7 @@ export default function App() {
           <Conversation messages={annie.messages} connected={annie.connected} userName={annie.state.user} emotion={annie.emotion} />
         </div>
         <div className="right">
+          <ControlDeck connected={annie.connected} voice={annie.state.mode === "voice"} paused={!!annie.state.paused} busy={/^(listening|transcribing|thinking|speaking)$/.test(annie.orbMode)} onControl={control} />
           <Approvals approvals={annie.approvals} />
           <Activity events={annie.activity} />
         </div>
