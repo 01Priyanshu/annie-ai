@@ -8,7 +8,7 @@ import { isRemote, onTalking, talk } from "../remote";
 
 type Props = { messages: Message[]; connected: boolean; userName?: string; emotion: string };
 
-const SUGGESTIONS = ["what's the weather in Austin?", "what reminders do I have?", "open youtube", "what time is it?"];
+const SUGGESTIONS = ["open Chrome", "what reminders do I have?", "open youtube", "what time is it?"];
 
 export default function Conversation({ messages, connected, userName, emotion }: Props) {
   const [text, setText] = useState("");
@@ -41,7 +41,7 @@ export default function Conversation({ messages, connected, userName, emotion }:
   return (
     <section className="conversation panel">
       <div className="panel-head">
-        <span className="label">our chat</span>
+        <span className="label">Conversation</span>
         <span className="label dim">{messages.length ? `${messages.length} messages` : ""}</span>
       </div>
 
@@ -92,7 +92,7 @@ export default function Conversation({ messages, connected, userName, emotion }:
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={connected ? `Say something to ${assistantName()}… (she answers quietly here)` : `${assistantName()} is offline`}
+          placeholder={connected ? `Ask ${assistantName()} or give a command…` : `${assistantName()} is offline`}
           disabled={!connected}
           aria-label="Command"
         />
