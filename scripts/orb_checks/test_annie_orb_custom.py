@@ -108,3 +108,11 @@ def test_orb_only_even_when_an_old_look_file_requests_humanoid(tmp_path, monkeyp
     sentinel_mode.set_look("humanoid")
     assert sentinel_mode.look() == "orb"
     assert "orb" in sentinel_mode.run("sentinel_mode", {"on": True}, "")
+
+
+def test_loopback_ollama_provider_is_reported_as_local(monkeypatch):
+    monkeypatch.setenv("ANNIE_PROVIDER", "custom")
+    monkeypatch.setenv("ANNIE_API_BASE", "http://127.0.0.1:11434/v1")
+    got = brain.brain_mode({"direct": True, "local": [brain.LOCAL_MODEL], "routed": None})
+    assert got["mode"] == "local"
+    assert got["provider"] == "Ollama"
