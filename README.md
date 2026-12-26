@@ -6,6 +6,26 @@ Annie is Priyanshu's local desktop voice companion: a cute female anime characte
 
 Say **“Annie”** or **“Hey Annie”**, wait for the listening chime, and speak naturally. Annie answers one request, then returns to wake detection. Automatic follow-up recording and unsolicited chatter are off in the personal profile. Her native desktop avatar has facial expressions, lip sync, gestures, and an always-on-top transparent window.
 
+## Red command desk
+
+Annie’s desktop dashboard uses a charcoal, ember-red and warm-ivory design. The live status panel shows when she is waiting, listening, transcribing, thinking or speaking. The command desk has Listen once, pause/resume wake detection, Chrome, WhatsApp, video playback and volume controls. These buttons use Annie’s existing controls and command routes; results appear in the action log. Pausing wake detection does not disable the microphone hardware or cancel a request already running.
+
+Choose **3D character** to display the existing local Annie model inside the dashboard, or **Portrait** for a lighter view. The choice is remembered on that device. The character view does not open a second microphone. It reports missing models, loading failures and timeouts with retry instructions; the separate floating avatar remains available.
+
+To update an existing installation, quit Annie from her tray first, then run these from the project folder:
+
+```powershell
+git pull --ff-only
+# Continue only if the pull succeeds.
+npm.cmd --prefix .\dashboard ci
+npm.cmd --prefix .\dashboard run build
+.\start_annie.bat
+```
+
+If the character panel reports a missing model, run `.\.venv\Scripts\python -m annie.avatar --build`, rebuild the dashboard and restart Annie. Model files remain local and are not included in Git.
+
+This update takes inspiration from voice command dashboards. It does not add OpenUltron’s Pilot engine, cloud router or Android application. Annie’s existing owner checks, approvals and default audio-device selection are unchanged.
+
 ## Start on Windows
 
 Install Python 3.10–3.12, Git, Node.js LTS, and Ollama. Start Ollama before launching Annie. An NVIDIA GPU helps local AI speed; the female Piper voice works on the CPU. Expressive Qwen speech requires separate GPU setup.
