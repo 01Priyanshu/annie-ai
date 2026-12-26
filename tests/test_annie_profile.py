@@ -35,9 +35,9 @@ def test_local_profile_does_not_enable_cloud_chat_or_photo_calls():
     assert cfg["safety"]["confirm_risky"] is True
 
 
-def test_original_desktop_and_conversation_features_remain_enabled():
+def test_legacy_profile_disables_3d_and_retains_owner_voice_controls():
     cfg = effective_profile()
-    assert cfg["avatar"]["enabled"] is True
+    assert cfg["avatar"]["enabled"] is False
     assert cfg["avatar"]["renderer"] == "vrm"
     assert cfg["audio"]["conversation_s"] == 0
     assert cfg["audio"]["follow_up"] is False
