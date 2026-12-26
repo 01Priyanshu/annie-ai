@@ -16,7 +16,7 @@ export function Approvals({ approvals }: { approvals: Approval[] }) {
   return (
     <section className={`approvals panel ${approvals.length ? "has" : ""}`}>
       <div className="panel-head">
-        <span className="label">{approvals.length ? "⚠ I need your OK" : "needs your ok"}</span>
+        <span className="label">{approvals.length ? "⚠ I need your OK" : "Approval queue"}</span>
         <span className="label dim">{approvals.length ? `${approvals.length} waiting` : "all clear"}</span>
       </div>
       {approvals.length === 0 ? (
@@ -69,7 +69,7 @@ export function Activity({ events }: { events: AnnieEvent[] }) {
   return (
     <section className="activity panel">
       <div className="panel-head">
-        <span className="label">what I'm up to</span>
+        <span className="label">Action log</span>
         <span className="label dim">{rows.length} events</span>
       </div>
       <div className="feed">
