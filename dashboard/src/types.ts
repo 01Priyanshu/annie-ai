@@ -52,6 +52,7 @@ export type Services = {
 };
 
 export type AnnieState = {
+  paused?: boolean;
   name?: string;
   user?: string;
   wake_phrase?: string;
