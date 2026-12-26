@@ -1,8 +1,8 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
-  echo Run setup first: powershell -ExecutionPolicy Bypass -File .\setup_annie.ps1
-  exit /b 1
+if /I "%~1"=="--list-devices" (
+ "orb_runtime\.venv\Scripts\python.exe" -m sounddevice
+ exit /b
 )
-if not exist "personal.yaml" copy /y "profiles\annie.yaml" "personal.yaml" >nul
-".venv\Scripts\python.exe" -m annie %*
+call "orb_runtime\Start Annie.cmd" %*
