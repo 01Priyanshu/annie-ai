@@ -63,6 +63,10 @@ def customize(target: Path, root: Path):
     change("frontend/src/lib/voiceCheck.ts", '    const d = await r.json();', '    const d = await r.json();\n    if (!pcm.length) return { owner: false, short: true };')
     change("frontend/src/lib/voiceCheck.test.ts", 'stubFetch({ owner: true, score: null }); // nothing pending: it passes\n    expect(await checkNoAudio()).toEqual({ owner: false, short: false });', 'stubFetch({ owner: true, score: null }); // no audio can never verify the owner\n    expect(await checkNoAudio()).toEqual({ owner: false, short: true });')
     change(desktop, '_WAKE_PREFIX.match("Altron.")', '_WAKE_PREFIX.match("Annie.")')
+    change(page, '    else void startMic();', '    else {\n      awakeRef.current = Date.now() + 10000;\n      setAwakeUntil(awakeRef.current);\n      void startMic();\n    }')
+    change(page, 'Annie (deep, metallic)', 'Annie (female, local Piper)')
+    change(page, 'Annie is the deep metallic voice', 'Annie uses the local female Piper voice')
+    change("src/annie/server/annie_brain.py", '    has_local = local is not None and has_model(local, LOCAL_MODEL)\n    if state["direct"]:', '    has_local = local is not None and has_model(local, LOCAL_MODEL)\n    if state["direct"] and os.environ.get("ANNIE_PROVIDER", "").strip().lower() == "custom":\n        from urllib.parse import urlparse\n        if urlparse(os.environ.get("ANNIE_API_BASE", "")).hostname in {"127.0.0.1", "localhost", "::1"}:\n            return {"mode": "local" if has_local else "none", "provider": "Ollama", "local_model": LOCAL_MODEL if has_local else None}\n    if state["direct"]:')
     # The base tests cover legacy permissive behavior; Annie tests owner-only behavior separately.
     # Keep these tests in the tree for upstream reference, without changing their security assertions.
     (target / "ANNIE_CHANGES.md").write_text('''# Annie-specific behavior
