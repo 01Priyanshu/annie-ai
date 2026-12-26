@@ -16,7 +16,7 @@ for name in files:
     if any(p in {'.venv', 'node_modules', '__pycache__', '.git'} for p in parts):
         raise RuntimeError(f'Unexpected private/build path: {name}')
 manifest = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files}
-(root / 'annie-orb-source-manifest.json').write_text(json.dumps(manifest, indent=2))
+(root / 'annie-orb-source-manifest.json').write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 with tarfile.open(root / 'annie-orb-source.tar.gz', 'w:gz') as tar:
     for name in files:
         tar.add(root / name, arcname=name, recursive=False)
